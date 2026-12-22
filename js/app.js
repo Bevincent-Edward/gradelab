@@ -104,6 +104,15 @@ const WHEELS = [["shadow", "Shadows"], ["mid", "Midtones"], ["high", "Highlights
 
 const rows = new Map(); // key -> { input, output, get, set }
 
+/** Slider fill: grows from zero, or from the centre for two-way controls. */
+function paintFill(input) {
+  const min = +input.min, max = +input.max, v = +input.value;
+  const pct = (x) => `${((x - min) / (max - min)) * 100}%`;
+  const zero = min < 0 && max > 0 ? 0 : min;
+  input.style.setProperty("--lo", pct(Math.min(v, zero)));
+  input.style.setProperty("--hi", pct(Math.max(v, zero)));
+}
+
 function makeRow(container, key, label, min, max, step, get, set) {
   const row = document.createElement("div");
   row.className = "row";
@@ -114,10 +123,11 @@ function makeRow(container, key, label, min, max, step, get, set) {
   const input = row.querySelector("input");
   const output = row.querySelector("output");
   const fmt = (v) => (step < 1 ? (+v).toFixed(2) : String(Math.round(v)));
-  const sync = () => { input.value = get(); output.textContent = fmt(get()); };
+  const sync = () => { input.value = get(); output.textContent = fmt(get()); paintFill(input); };
   input.addEventListener("input", () => {
     set(+input.value);
     output.textContent = fmt(input.value);
+    paintFill(input);
     markCustom();
     onParamsChanged();
   });
@@ -774,7 +784,7 @@ const view = { zoom: 1, panX: 0, panY: 0 };
 
 function fitCanvas() {
   const stage = $("stage");
-  const pad = IS_TOUCH ? 4 : 16;
+  const pad = document.body.classList.contains("fullview") ? 0 : IS_TOUCH ? 4 : 16;
   const SW = stage.clientWidth, SH = stage.clientHeight;
   const bw = Math.max(1, SW - pad * 2), bh = Math.max(1, SH - pad * 2);
   const { width: sw, height: sh } = state.source;
@@ -827,6 +837,40 @@ function setViewMode(mode) {
 document.querySelectorAll("#viewMode button").forEach((b) => b.addEventListener("click", () => setViewMode(b.dataset.mode)));
 // Taps on the control must not reach the stage's press-and-hold gesture.
 $("viewMode").addEventListener("pointerdown", (e) => e.stopPropagation());
+
+// Full-screen preview: the graded picture fills the screen, drawn at the
+// display's real pixel density (fitCanvas sizes the canvas to device pixels),
+// so the finished look can be checked without exporting. Pinch-zoom, pan and
+// press-and-hold for the original all keep working.
+let fullscreenRequested = false;
+function setFullView(on) {
+  document.body.classList.toggle("fullview", on);
+  $("fullClose").hidden = !on;
+  $("fsHint").hidden = !on;
+  view.zoom = 1;
+  view.panX = view.panY = 0;
+  if (on) {
+    // Real browser full screen where allowed (iPhone Safari keeps its bars).
+    const el = document.documentElement;
+    const req = el.requestFullscreen ?? el.webkitRequestFullscreen;
+    if (req) { fullscreenRequested = true; Promise.resolve(req.call(el)).catch(() => (fullscreenRequested = false)); }
+    setTimeout(() => ($("fsHint").hidden = true), 2600);
+  } else if (fullscreenRequested) {
+    fullscreenRequested = false;
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+  }
+  requestDraw();
+}
+for (const id of ["fullView", "fullClose"]) $(id).addEventListener("pointerdown", (e) => e.stopPropagation());
+$("fullView").addEventListener("click", () => setFullView(true));
+$("fullClose").addEventListener("click", () => setFullView(false));
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && fullscreenRequested && document.body.classList.contains("fullview")) {
+    fullscreenRequested = false;
+    setFullView(false);
+  }
+});
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("fullview")) setFullView(false); });
 
 function placeSplitHandle() {
   const h = $("splitHandle");
@@ -934,11 +978,65 @@ window.addEventListener("keyup", (e) => { if (e.key === "\\") hold(false); });
 
 // ---------------------------------------------------------------- loading
 
+// ---------------------------------------------------------------- your picks
+// A web page can't tell the phone's photo picker where to open (it always
+// starts at the top), so everything picked this session stays one tap away
+// here, and the picker accepts several photos at once.
+const roll = []; // { key, file, el }
+const fileKey = (f) => `${f.name}|${f.size}|${f.lastModified}`;
+
+function addToRoll(files) {
+  const picked = [];
+  for (const file of files) {
+    let entry = roll.find((r) => r.key === fileKey(file));
+    if (!entry) {
+      entry = { key: fileKey(file), file, el: document.createElement("button") };
+      const isVideo = file.type.startsWith("video/") || (!file.type.startsWith("image/") && VIDEO_EXT.test(file.name));
+      entry.el.className = `roll-item${isVideo ? " video" : ""}`;
+      entry.el.title = file.name;
+      entry.el.setAttribute("aria-label", file.name);
+      if (!isVideo) {
+        const img = new Image();
+        img.decoding = "async";
+        img.alt = "";
+        img.src = URL.createObjectURL(file);
+        entry.el.append(img);
+      }
+      entry.el.addEventListener("click", () => { if (state.source?.file !== file) load(file); });
+      $("rollItems").append(entry.el);
+      roll.push(entry);
+    }
+    picked.push(entry);
+  }
+  $("roll").hidden = roll.length < 2;
+  return picked;
+}
+
+function markRoll(file) {
+  for (const r of roll) r.el.classList.toggle("active", r.file === file);
+  const entry = roll.find((r) => r.file === file);
+  entry?.el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // Videos get their thumbnail from the frame the preview shows.
+  if (entry && state.source?.kind === "video" && !entry.el.querySelector("canvas")) {
+    const c = document.createElement("canvas");
+    c.width = 92; c.height = 92;
+    const s = Math.max(92 / video.videoWidth, 92 / video.videoHeight);
+    c.getContext("2d").drawImage(video, (92 - video.videoWidth * s) / 2, (92 - video.videoHeight * s) / 2, video.videoWidth * s, video.videoHeight * s);
+    entry.el.prepend(c);
+  }
+}
+
+function openPicked(files) {
+  if (!files.length) return;
+  const [first] = addToRoll(files);
+  load(first.file);
+}
+
 $("file").addEventListener("change", (e) => {
-  const f = e.target.files[0];
+  const files = [...e.target.files];
   // Reset so choosing the same file again still fires "change".
   e.target.value = "";
-  if (f) load(f);
+  openPicked(files);
 });
 const drop = $("viewer");
 drop.addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("dragging"); });
@@ -946,8 +1044,16 @@ drop.addEventListener("dragleave", () => $("drop").classList.remove("dragging"))
 drop.addEventListener("drop", (e) => {
   e.preventDefault();
   $("drop").classList.remove("dragging");
-  const f = e.dataTransfer.files[0];
-  if (f) load(f);
+  openPicked([...e.dataTransfer.files]);
+});
+
+// Panel cards light up their edge where the pointer is.
+$("panel").addEventListener("pointermove", (e) => {
+  const g = e.target.closest?.(".group");
+  if (!g || e.pointerType !== "mouse") return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  g.style.setProperty("--my", `${e.clientY - r.top}px`);
 });
 
 // Largest photo we keep on the GPU. iOS Safari silently fails (blank or black
@@ -1079,6 +1185,7 @@ async function load(file) {
   view.panX = view.panY = 0;
 
   document.body.classList.remove("empty");
+  markRoll(file);
   $("drop").hidden = true;
   $("stage").hidden = false;
   $("strip").hidden = false;
@@ -1159,6 +1266,7 @@ function updateTime() {
   if (!video.duration) return;
   $("time").textContent = `${fmtTime(video.currentTime)} / ${fmtTime(video.duration)}`;
   if (!seeking) $("seek").value = (video.currentTime / video.duration) * 1000;
+  paintFill($("seek"));
 }
 let seeking = false;
 $("seek").addEventListener("input", (e) => {

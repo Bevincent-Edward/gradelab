@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0c0e" />
+  <meta name="theme-color" content="#f0f0e0" />
   <meta name="description" content="BevGradz: cinematic colour grading for your photos and videos, right on your phone. Nothing is uploaded." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="BevGradz" />
   <title>BevGradz</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icons/bevgradz-touch-v2.png" />
-  <link rel="icon" type="image/svg+xml" href="icons/logo.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/bevgradz-192-v2.png" />
+  <link rel="apple-touch-icon" href="icons/bevgradz-touch-v3.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/bevgradz-32-v3.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/bevgradz-192-v3.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500..700;1,500..700&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body data-mtab="looks" class="empty">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="leak" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#FFB547" /><stop offset=".55" stop-color="#FF5C7A" /><stop offset="1" stop-color="#8B6CFF" />
+        <stop offset="0" stop-color="#FF7EA5" /><stop offset=".55" stop-color="#FFB3C7" /><stop offset="1" stop-color="#A8BF6A" />
       </linearGradient>
     </defs>
   </svg>
@@ -35,7 +35,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h3l1.6 2H17.5A2.5 2.5 0 0 1 20 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/></svg>
         <span>Open</span>
       </label>
-      <input id="file" type="file" accept="image/*,video/*,.heic,.heif,.mov" hidden />
+      <input id="file" type="file" accept="image/*,video/*,.heic,.heif,.mov" multiple hidden />
       <button class="btn ghost desktop-only" id="exportLut" disabled title="Download this grade as a .cube LUT for Premiere, Resolve, Final Cut, Lightroom">.cube LUT</button>
       <button class="btn primary" id="export" disabled>Export</button>
     </div>
@@ -45,10 +45,11 @@
     <section class="viewer" id="viewer">
       <div class="drop" id="drop">
         <div class="drop-inner">
-          <img class="drop-mark" src="icons/logo.svg" alt="" width="96" height="96" />
-          <h1 class="drop-title">Grade your photos and videos</h1>
+          <img class="drop-mark" src="icons/bevgradz-192-v3.png" alt="" width="96" height="96" />
+          <h1 class="drop-title"><span class="w" style="animation-delay:.05s">Grade</span> <span class="w" style="animation-delay:.15s">your</span> <span class="w" style="animation-delay:.25s">photos</span> <span class="w" style="animation-delay:.35s">and</span> <span class="w" style="animation-delay:.45s">videos</span></h1>
           <p class="drop-sub">Cinematic looks in one tap. Everything stays on your phone.</p>
           <label class="btn primary big" for="file">Choose from library</label>
+          <p class="drop-hint">Tip: pick several at once, then switch between them without going back to your gallery.</p>
         </div>
       </div>
 
@@ -59,6 +60,13 @@
           <span class="split-knob"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
           <span class="split-tag after">After</span>
         </div>
+        <button class="fs-btn" id="fullView" aria-label="Full screen preview" title="Full screen preview">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="fs-close" id="fullClose" aria-label="Close full screen" hidden>
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="fs-hint" id="fsHint" hidden>Pinch to zoom · hold to see the original</div>
         <div class="mode-tag" id="modeTag" hidden>Original</div>
         <div class="peek" id="peek" hidden></div>
 
@@ -68,6 +76,12 @@
           <button role="radio" data-mode="split" aria-checked="false">Split</button>
           <span class="viewmode-pill" aria-hidden="true"></span>
         </div>
+      </div>
+
+      <div class="roll" id="roll" hidden aria-label="Your photos and videos">
+        <span class="roll-label">Your picks</span>
+        <div class="roll-items" id="rollItems" style="display:contents"></div>
+        <label class="roll-add" for="file" title="Add more"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
       </div>
 
       <div class="viewer-bar" id="viewerBar" hidden>
