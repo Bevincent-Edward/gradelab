@@ -1397,11 +1397,85 @@ async function exportTarget(MB) {
     const root = await navigator.storage.getDirectory();
     const handle = await root.getFileHandle("bevgradz-export.mp4", { create: true });
     const writable = await handle.createWritable();
-    return { target: new MB.StreamTarget(writable, { chunked: true }), result: () => handle.getFile(), onDisk: true };
+    return {
+      target: new MB.StreamTarget(writable, { chunked: true }), onDisk: true,
+      result: async () => {
+        try {
+          const file = await handle.getFile();
+          const patch = await fullFrameRatePatch(file);
+          if (patch) {
+            const w = await handle.createWritable({ keepExistingData: true });
+            await w.write({ type: "write", position: patch.sizeAt, data: patch.size });
+            await w.write({ type: "write", position: file.size, data: patch.meta });
+            await w.close();
+          }
+        } catch (err) { console.warn("Couldn't tag the export for real-time playback:", err); }
+        return handle.getFile();
+      },
+    };
   } catch {
     const target = new MB.BufferTarget();
-    return { target, result: async () => new Blob([target.buffer], { type: "video/mp4" }), onDisk: false };
+    return {
+      target, onDisk: false,
+      result: async () => {
+        const blob = new Blob([target.buffer], { type: "video/mp4" });
+        const patch = await fullFrameRatePatch(blob).catch(() => null);
+        if (!patch) return blob;
+        new Uint8Array(target.buffer).set(patch.size, patch.sizeAt);
+        return new Blob([target.buffer, patch.meta], { type: "video/mp4" });
+      },
+    };
   }
+}
+
+/**
+ * iPhone Photos and QuickTime play any video of 85 fps or more as slow motion
+ * unless the file says otherwise, so Smooth 120 (and 120 fps originals) came
+ * out as slo-mo. The camera marks real-time high-frame-rate clips with
+ * com.apple.quicktime.full-frame-rate-playback-intent = 1 in a QuickTime
+ * metadata box directly inside moov; this builds that same box, byte for byte
+ * as the iPhone writes it, to append as the last child of moov (which ends the
+ * file, as the export doesn't use fast start). Returns the new moov size field
+ * and where it goes, plus the box, or null if the layout isn't as expected.
+ */
+async function fullFrameRatePatch(blob) {
+  let pos = 0, moov = null;
+  while (pos + 8 <= blob.size) {
+    const v = new DataView(await blob.slice(pos, pos + 16).arrayBuffer());
+    let size = v.getUint32(0);
+    const type = String.fromCharCode(v.getUint8(4), v.getUint8(5), v.getUint8(6), v.getUint8(7));
+    const big = size === 1;
+    if (big) size = Number(v.getBigUint64(8));
+    if (size === 0) size = blob.size - pos;
+    if (size < 8) return null;
+    if (type === "moov") moov = { pos, size, big };
+    pos += size;
+  }
+  if (!moov || moov.pos + moov.size !== blob.size) return null;
+
+  const enc = new TextEncoder();
+  const box = (type, ...parts) => {
+    const body = parts.flatMap((p) => [...p]);
+    const out = new Uint8Array(8 + body.length);
+    new DataView(out.buffer).setUint32(0, out.length);
+    out.set(enc.encode(type), 4);
+    out.set(body, 8);
+    return out;
+  };
+  const u32 = (n) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n); return b; };
+  const key = enc.encode("com.apple.quicktime.full-frame-rate-playback-intent");
+  const meta = box("meta",
+    box("hdlr", u32(0), u32(0), enc.encode("mdta"), new Uint8Array(14)),
+    box("keys", u32(0), u32(1), box("mdta", key)),
+    // item 1: a data atom of type 21 (big-endian signed integer), 8-byte value 1
+    box("ilst", (() => { const item = box("data", u32(21), u32(0), u32(0), u32(1)); return [...u32(8 + item.length), ...u32(1), ...item]; })()));
+
+  const sizeField = new Uint8Array(moov.big ? 8 : 4);
+  const dv = new DataView(sizeField.buffer);
+  if (moov.big) dv.setBigUint64(0, BigInt(moov.size + meta.length));
+  else if (moov.size + meta.length < 2 ** 32) dv.setUint32(0, moov.size + meta.length);
+  else return null;
+  return { sizeAt: moov.pos + (moov.big ? 8 : 0), size: sizeField, meta };
 }
 
 /** Frees the preview player's own decoder while exporting; returns a restore function. */
