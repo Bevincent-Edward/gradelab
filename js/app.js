@@ -689,7 +689,8 @@ for (const st of TEXT_STYLES) {
   b.append(c, label);
   b.addEventListener("click", () => {
     const t = state.texts[state.textSel];
-    if (!t) { addText(st.id); openTextEditor(state.texts.length - 1, true); return; }
+    // like a phone editor: the default text lands on the photo, centred; tap it to edit
+    if (!t) { addText(st.id); return; }
     restyle(t, st.id);
     syncTextUi();
     onTextChanged();
@@ -700,7 +701,7 @@ for (const st of TEXT_STYLES) {
   const add = document.createElement("button");
   add.className = "text-style text-add";
   add.innerHTML = `<span class="text-add-plus" aria-hidden="true">+</span><span>New text</span>`;
-  add.addEventListener("click", () => { addText(state.texts[state.textSel]?.style ?? "glou"); openTextEditor(state.texts.length - 1, true); });
+  add.addEventListener("click", () => addText(state.texts[state.textSel]?.style ?? "glou"));
   $("textStyles").append(add);
 }
 
@@ -718,7 +719,14 @@ function paintStyleTiles() {
     ctx.fillRect(0, 0, 320, 190);
     // previews: the style's own sample, drawn large enough to read on a small tile
     const sample = st.plain ? st.sample.split("\n").pop() : st.sample;
-    drawTextLayers(scratch.getContext("2d"), 320, 190, [{ style: st.id, text: sample, x: 0.5, y: 0.5, scale: st.plain ? 2.3 : 2.05, color: st.color }]);
+    const layer = { style: st.id, text: sample, x: 0.5, y: 0.5, scale: st.plain ? 2.3 : 2.05, color: st.color };
+    // wide styles (Akira, Baskerville) shrink until they fit the tile
+    for (let i = 0; i < 6; i++) {
+      const [b] = drawTextLayers(scratch.getContext("2d"), 320, 190, [layer]);
+      const over = Math.max((b.x1 - b.x0) / 296, (b.y1 - b.y0) / 176);
+      if (over <= 1) break;
+      layer.scale /= over;
+    }
     ctx.drawImage(scratch, 0, 0);
   }
 }
@@ -770,13 +778,32 @@ function syncEditor() {
   Object.assign($("teInput").style, {
     fontFamily: `"${t.font || st.family}"`, fontWeight: st.weight ?? 400, color: t.color || "#fff",
     letterSpacing: st.track ? `${st.track}em` : "",
+    fontSize: st.plain ? "20px" : "40px", lineHeight: st.plain ? "1.5" : "1.05",
+    background: st.box ? st.boxColor : "transparent",
   });
+  sizeEditorInput();
   $("teFont").replaceChildren(
     new Option(`Built-in (${st.ref === st.name ? st.name : st.ref + " look-alike"})`, ""),
     ...userFonts.map((f) => new Option(f.name, f.family)),
     new Option("Import a font…", "__import"),
   );
   $("teFont").value = t.font ?? "";
+}
+
+/** Keeps the editor filling the visible screen, so the tools sit just above the keyboard. */
+function fitEditorToViewport() {
+  const vv = window.visualViewport;
+  if (!vv || $("textEditor").hidden) return;
+  Object.assign($("textEditor").style, { top: `${vv.offsetTop}px`, height: `${vv.height}px` });
+}
+window.visualViewport?.addEventListener("resize", fitEditorToViewport);
+window.visualViewport?.addEventListener("scroll", fitEditorToViewport);
+
+/** Grows the centred text box with its lines, like a story editor. */
+function sizeEditorInput() {
+  const ta = $("teInput");
+  ta.style.height = "auto";
+  ta.style.height = `${Math.min(ta.scrollHeight, window.innerHeight * 0.45)}px`;
 }
 
 function openTextEditor(i, isNew = false) {
@@ -788,6 +815,8 @@ function openTextEditor(i, isNew = false) {
   syncEditor();
   $("textEditor").hidden = false;
   document.body.classList.add("editing-text");
+  fitEditorToViewport();
+  sizeEditorInput();
   $("teInput").focus();
   if (isNew) $("teInput").select();
 }
@@ -810,8 +839,10 @@ $("teInput").addEventListener("input", (e) => {
   const t = state.texts[editing?.i];
   if (!t) return;
   t.text = e.target.value;
+  sizeEditorInput();
   onTextChanged();
 });
+document.querySelector(".te-middle").addEventListener("click", (e) => { if (e.target !== $("teInput")) $("teInput").focus(); });
 $("teDone").addEventListener("click", () => closeTextEditor(true));
 $("teCancel").addEventListener("click", () => closeTextEditor(false));
 $("teRemove").addEventListener("click", () => {
@@ -1208,6 +1239,9 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
 
   stage.addEventListener("pointerdown", (e) => {
     if (!state.source) return;
+    // no follow-up mouse events: a tap that opens the text editor must not
+    // take the keyboard focus straight back from it
+    if (e.pointerType !== "mouse") e.preventDefault();
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     moved = 0;
@@ -1669,15 +1703,37 @@ function download(blob, name) {
  * puts it straight into Photos. Sharing needs a fresh tap, so the export ends
  * with a one-button "Save" dialog.
  */
+let lastExportNote = "";
+
+/**
+ * The share sheet's "Save Video/Image" can fail silently, notably the first
+ * time, when iOS is still asking for permission to add to Photos. So the Save
+ * box stays open after sharing and offers "Save again", and a failed share
+ * never turns into a download (that lands in Files, not Photos).
+ */
 function deliver(blob, name) {
-  const file = new File([blob], name, { type: blob.type });
+  const file = new File([blob], name, { type: blob.type || "video/mp4" });
   if (!(IS_TOUCH && navigator.canShare?.({ files: [file] }))) return download(blob, name);
-  const isVideo = blob.type.startsWith("video/");
-  $("saveHint").textContent = `Tap Save, then choose “${isVideo ? "Save Video" : "Save Image"}” to add it to your Photos.`;
-  $("saveGo").onclick = (e) => {
+  const isVideo = file.type.startsWith("video/");
+  const what = isVideo ? "Save Video" : "Save Image";
+  const note = isVideo && lastExportNote ? ` ${lastExportNote}` : "";
+  lastExportNote = "";
+  $("saveHint").textContent = `Tap Save, then choose “${what}” to add it to your Photos.${note}`;
+  $("saveGo").textContent = "Save";
+  $("saveGo").onclick = async (e) => {
     e.preventDefault();
-    navigator.share({ files: [file] }).catch((err) => { if (err.name !== "AbortError") download(blob, name); });
-    $("saveDialog").close();
+    try {
+      await navigator.share({ files: [file] });
+      $("saveHint").textContent = `Saved? If it isn't in your Photos yet, tap Save again and choose “${what}”.`;
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        $("saveHint").textContent = `Tap Save, then choose “${what}” to add it to your Photos.`;
+      } else {
+        console.warn("Share failed:", err);
+        $("saveHint").textContent = `That didn't open (${err?.name || "error"}). Tap Save again.`;
+      }
+    }
+    $("saveGo").textContent = "Save again";
   };
   $("saveDialog").showModal();
 }
@@ -1829,6 +1885,9 @@ async function exportVideo() {
  * encode at that rate: asks the encoder directly for each size, HEVC first
  * above 60 fps (H.264 levels stop at 4K60; iPhone records 4K120 in HEVC).
  */
+// Representative codec strings, only for asking the browser about hardware support.
+const MB_CODEC_STRINGS = { avc: "avc1.640033", hevc: "hvc1.1.6.L153.B0", vp9: "vp09.00.51.08", av1: "av01.0.12M.08" };
+
 async function pickEncoding(MB, dw, dh, fps) {
   const longSide = Math.max(dw, dh);
   const sizes = [longSide, 3840, 2560, 1920, 1280].filter((v, i, a) => v <= longSide && a.indexOf(v) === i);
@@ -1840,7 +1899,15 @@ async function pickEncoding(MB, dw, dh, fps) {
       const perPixel = codec === "hevc" ? 0.06 : 0.09;
       const bitrate = Math.round(Math.min(IS_IOS ? 40e6 : 80e6, Math.max(6e6, w * h * fps * perPixel)));
       try {
-        if (await MB.canEncodeVideo(codec, { width: w, height: h, bitrate, frameRate: fps })) return { size: { w, h }, codec, bitrate };
+        if (await MB.canEncodeVideo(codec, { width: w, height: h, bitrate, frameRate: fps })) {
+          // ask for the device's video hardware where it has one (same quality, far faster)
+          let hardware = null;
+          try {
+            const cfg = { codec: MB_CODEC_STRINGS[codec], width: w, height: h, bitrate, framerate: fps, hardwareAcceleration: "prefer-hardware" };
+            if ((await VideoEncoder.isConfigSupported(cfg)).supported) hardware = "prefer-hardware";
+          } catch { /* keep the browser's choice */ }
+          return { size: { w, h }, codec, bitrate, hardware };
+        }
       } catch { /* try the next option */ }
     }
   }
@@ -2096,7 +2163,7 @@ async function exportVideoExact() {
   // Output at the display orientation, sized to what phone encoders handle:
   // above 60 fps that's 1080p (H.264/HEVC levels top out at 4K60), and the
   // bitrate scales with pixels × frame rate like a camera's.
-  const { size, codec, bitrate } = await pickEncoding(MB, track.displayWidth, track.displayHeight, outFps);
+  const { size, codec, bitrate, hardware } = await pickEncoding(MB, track.displayWidth, track.displayHeight, outFps);
   trace({ stage: "encoder ready", mode: boost ? `smooth ${boost}` : "original", output: `${size.w}x${size.h}@${Math.round(outFps)}`, codec, mbps: Math.round(bitrate / 1e6) });
   const { c, r } = exportRenderer(size);
   syncOverlay(r, c.width, c.height, document.createElement("canvas"));
@@ -2123,7 +2190,7 @@ async function exportVideoExact() {
   const sink = await exportTarget(MB, sourceMeta);
   trace({ outputOnDisk: sink.onDisk });
   const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: false }), target: sink.target });
-  const videoOut = new MB.CanvasSource(c, { codec, bitrate, keyFrameInterval: 2 });
+  const videoOut = new MB.CanvasSource(c, { codec, bitrate, keyFrameInterval: 2, ...(hardware ? { hardwareAcceleration: hardware } : {}) });
   output.addVideoTrack(videoOut, { frameRate: outFps });
 
   // The soundtrack is copied packet for packet, never re-encoded.
@@ -2161,10 +2228,20 @@ async function exportVideoExact() {
   await output.start();
   const opts = shaderOpts();
   const frames = new MB.CanvasSink(track, { width: size.w, height: size.h, fit: "fill", poolSize: 2 });
+  // Frames are drawn 1:1, so the mip chain and blur layers are only needed
+  // when the look uses clarity, dehaze, glow, rays or halation.
+  const spatial = !!(opts.clarity || opts.dehaze || opts.glow || opts.rays || opts.halation);
+  // where the time goes, for the trace and the finished-export note
+  const timing = { grade: 0, encode: 0, frames: 0, start: performance.now() };
   const emit = async (img, t, d) => {
-    r.setSource(img, size.w, size.h);
+    let t0 = performance.now();
+    r.setSource(img, size.w, size.h, { spatial });
     r.render({ ...opts, seed: t % 1 });
+    timing.grade += performance.now() - t0;
+    t0 = performance.now();
     await videoOut.add(t, d);
+    timing.encode += performance.now() - t0;
+    timing.frames++;
   };
   const abort = () => { const e = new Error("Cancelled"); e.name = "AbortError"; return e; };
   $("cancelExport").onclick = () => { job.cancelled = true; };
@@ -2200,6 +2277,10 @@ async function exportVideoExact() {
     trace({ stage: "writing file" });
     await output.finalize();
     clearTrace();
+    const secs = (performance.now() - timing.start) / 1000;
+    lastExportNote = `Took ${secs.toFixed(0)} s for ${timing.frames} frames (${(timing.frames / secs).toFixed(0)} fps): `
+      + `grading ${Math.round((timing.grade / 1000 / secs) * 100)}%, encoding ${Math.round((timing.encode / 1000 / secs) * 100)}%, reading the clip the rest.`;
+    console.info("BevGradz export:", lastExportNote, { codec, hardware, size });
   } catch (err) {
     clearTrace();
     try { await output.cancel(); } catch { /* already closed */ }

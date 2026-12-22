@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500..700;1,500..700&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@400..600&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=20261222h" />
+  <link rel="stylesheet" href="css/style.css?v=20261222k" />
 </head>
 <body data-mtab="looks" class="empty">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -196,7 +196,7 @@
           <h2>Text</h2>
           <div class="head-actions"><button class="chip" id="fontImport" title="Use your own font file, e.g. the exact Gloucester MT or Vivaldi">Import font</button></div>
         </div>
-        <p class="hint">Cinematic titles and movie subtitles. Tap a style to add it. On the photo: drag to move, pinch to resize and turn, tap to edit the words and colour.</p>
+        <p class="hint">Cinematic titles and movie subtitles. Tap a style to place it on your photo. Then tap the text to change the words and colour, drag to move it, pinch to resize and turn.</p>
         <div class="text-styles" id="textStyles"></div>
         <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden />
       </section>
@@ -230,7 +230,9 @@
       <button class="te-link" id="teCancel">Cancel</button>
       <button class="btn primary te-done" id="teDone">Done</button>
     </div>
-    <textarea id="teInput" rows="3" spellcheck="false" aria-label="Your text"></textarea>
+    <div class="te-middle">
+      <textarea id="teInput" rows="1" spellcheck="false" aria-label="Your text"></textarea>
+    </div>
     <div class="te-tools">
       <div class="te-styles" id="teStyles" role="radiogroup" aria-label="Text style"></div>
       <div class="te-colors" id="teColors" role="radiogroup" aria-label="Text colour"></div>
@@ -297,7 +299,7 @@
       <h3>Your edit is ready</h3>
       <p class="hint" id="saveHint">Tap Save, then choose “Save Image” to add it to your Photos.</p>
       <div class="dialog-actions">
-        <button class="btn ghost" value="cancel">Close</button>
+        <button class="btn ghost" value="cancel">Done</button>
         <button class="btn primary" value="ok" id="saveGo">Save</button>
       </div>
     </form>
@@ -341,6 +343,6 @@
   </dialog>
 
   <video id="video" playsinline webkit-playsinline preload="auto" hidden></video>
-  <script type="module" src="js/app.js?v=20261222h"></script>
+  <script type="module" src="js/app.js?v=20261222k"></script>
 </body>
 </html>

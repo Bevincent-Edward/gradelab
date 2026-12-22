@@ -322,18 +322,27 @@ export class Renderer {
   }
 
   /** Uploads an image, video frame or canvas as the source. */
-  setSource(source, width, height) {
+  /**
+   * opts.spatial = false skips the mip chain and the blur layers, which only
+   * clarity, dehaze, glow, rays and halation read. An export drawn 1:1 with
+   * none of those needs neither, so each frame costs one upload and one pass;
+   * every output pixel is still exactly one source pixel.
+   */
+  setSource(source, width, height, opts = {}) {
     const gl = this.gl;
+    const spatial = opts.spatial !== false;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    // without mipmaps the texture must not ask for them, or it samples black
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, spatial ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    if (spatial) gl.generateMipmap(gl.TEXTURE_2D);
     this.srcW = width;
     this.srcH = height;
     this.#ensureTargets(width, height);
-    this.#buildBlurs();
+    if (spatial) this.#buildBlurs();
   }
 
   render(opts) {

@@ -477,26 +477,29 @@ select {
 }
 .tf-del svg { width: 15px; height: 15px; stroke-width: 2.4; }
 
-/* the on-photo text editor (like a phone editing app) */
+/* the text editor, like a phone story editor: the photo dims, your words sit
+   in the middle of the screen in their font and colour, and the style and
+   colour pickers sit along the bottom, just above the keyboard */
 .text-editor {
-  position: fixed; z-index: 60; left: 0; right: 0; top: 0;
-  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
-  background: rgba(18, 20, 14, .82); color: var(--cream);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8);
-  animation: sheet-in .3s var(--ease);
+  position: fixed; z-index: 60; left: 0; right: 0; top: 0; height: 100%;
+  display: flex; flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: rgba(10, 11, 8, .62); color: var(--cream);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: fade-in .2s ease;
 }
-@keyframes sheet-in { from { transform: translateY(-14px); opacity: 0; } }
-.te-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.te-link { border: 0; background: none; color: var(--cream); font: 600 15px var(--ui); padding: 8px 4px; cursor: pointer; opacity: .85; }
+@keyframes fade-in { from { opacity: 0; } }
+.te-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.te-link { border: 0; background: none; color: var(--cream); font: 600 16px var(--ui); padding: 8px 4px; cursor: pointer; }
 .btn.primary.te-done { color: var(--noir); background: linear-gradient(180deg, #fffefa, var(--cream)); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #b9bda6; }
+.te-middle { flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px 0; }
 .text-editor textarea {
-  display: block; width: 100%; min-height: 96px; max-height: 32vh; resize: none; border: 0; outline: none;
-  background: rgba(255, 255, 255, .06); border-radius: 16px; padding: 12px 14px;
-  font-size: 28px; line-height: 1.15; text-align: center; color: #fff; caret-color: var(--pop);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, .35);
+  width: 100%; max-width: 640px; resize: none; border: 0; outline: none; overflow: hidden;
+  background: transparent; border-radius: 6px; padding: 6px 10px;
+  font-size: 40px; line-height: 1.05; text-align: center; color: #fff; caret-color: var(--pop);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
 }
-.te-tools { display: grid; gap: 10px; margin-top: 10px; }
+.te-tools { flex: none; display: grid; gap: 10px; }
 .te-styles, .te-colors { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
 .te-styles::-webkit-scrollbar, .te-colors::-webkit-scrollbar { display: none; }
 .te-style {
@@ -515,9 +518,7 @@ select {
 .te-row select option { color: #000; }
 .te-row .chip { background: rgba(255, 255, 255, .1); color: var(--cream); box-shadow: none; }
 body.editing-text .viewmode, body.editing-text .fs-btn { display: none; }
-@media (min-width: 861px) {
-  .text-editor { max-width: 560px; margin: 0 auto; border-radius: 0 0 24px 24px; }
-}
+
 
 /* full screen: a clear way back */
 .fs-back {
