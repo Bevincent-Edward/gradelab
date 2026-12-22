@@ -3425,6 +3425,867 @@ export const PRO_LOOKS = [
   "fitQuality": "ΔE 0.179 → 0.048"
  },
  {
+  "id": "ig-ad-himalayan",
+  "cat": "Insta Edits",
+  "name": "Himalayan Teal",
+  "note": "Teal fog sky over rich alpine greens — Akshay Dev",
+  "p": {
+   "exposure": -0.63,
+   "contrast": -2,
+   "highlights": 2,
+   "shadows": -27,
+   "whites": 12,
+   "blacks": -55,
+   "temperature": 7,
+   "tint": -7,
+   "vibrance": 13,
+   "saturation": 8,
+   "calRedHue": 8,
+   "calRedSat": 6,
+   "calGreenHue": 35,
+   "calGreenSat": 45,
+   "calBlueHue": -7,
+   "calBlueSat": 4,
+   "shadowHue": 277,
+   "shadowAmt": 18,
+   "midHue": 187,
+   "midAmt": 38,
+   "highHue": 161,
+   "highAmt": 45,
+   "mixer": {
+    "yellow": {
+     "hue": 8,
+     "sat": 9,
+     "lum": 47
+    },
+    "green": {
+     "hue": 13,
+     "sat": -30,
+     "lum": -82
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.3
+     ],
+     [
+      0.5,
+      0.46
+     ],
+     [
+      0.75,
+      0.723
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.52
+     ],
+     [
+      0.75,
+      0.72
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.047
+     ],
+     [
+      0.25,
+      0.164
+     ],
+     [
+      0.5,
+      0.491
+     ],
+     [
+      0.75,
+      0.669
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "vignette": 24,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.159 → 0.057"
+ },
+ {
+  "id": "ig-ad-mistytrek",
+  "cat": "Insta Edits",
+  "name": "Misty Trek",
+  "note": "Mint-teal fog, deep green brush, dark corners — Akshay Dev",
+  "p": {
+   "exposure": -0.63,
+   "contrast": 20,
+   "highlights": -43,
+   "shadows": -24,
+   "whites": 34,
+   "blacks": 11,
+   "temperature": 28,
+   "tint": 43,
+   "vibrance": 7,
+   "saturation": 7,
+   "calRedHue": 13,
+   "calRedSat": -10,
+   "calGreenHue": 9,
+   "calGreenSat": 18,
+   "calBlueHue": 11,
+   "calBlueSat": -10,
+   "shadowHue": 203,
+   "shadowAmt": 22,
+   "midHue": 305,
+   "midAmt": 12,
+   "highHue": 7,
+   "highAmt": 27,
+   "mixer": {
+    "red": {
+     "hue": 0,
+     "sat": 11,
+     "lum": 23
+    },
+    "orange": {
+     "hue": 4,
+     "sat": 6,
+     "lum": 6
+    },
+    "yellow": {
+     "hue": 17,
+     "sat": 6,
+     "lum": -2
+    },
+    "green": {
+     "hue": -5,
+     "sat": 1,
+     "lum": -12
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": 0,
+     "lum": 3
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.181
+     ],
+     [
+      0.5,
+      0.662
+     ],
+     [
+      0.75,
+      0.5
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.007
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.75
+     ],
+     [
+      0.75,
+      0.5
+     ],
+     [
+      1,
+      0.998
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.04
+     ],
+     [
+      0.25,
+      0.188
+     ],
+     [
+      0.5,
+      0.636
+     ],
+     [
+      0.75,
+      0.5
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "vignette": 30,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.2 → 0.07"
+ },
+ {
+  "id": "ig-ad-valley",
+  "cat": "Insta Edits",
+  "name": "Valley Teal & Orange",
+  "note": "Cyan sky, punchy orange, deep valley greens — Akshay Dev",
+  "p": {
+   "exposure": -0.3,
+   "contrast": 20,
+   "highlights": -17,
+   "shadows": -20,
+   "whites": -35,
+   "blacks": -26,
+   "temperature": -2,
+   "vibrance": 5,
+   "saturation": -16,
+   "density": 4,
+   "calRedHue": 11,
+   "calRedSat": -9,
+   "calGreenHue": 17,
+   "calGreenSat": 8,
+   "calBlueHue": -23,
+   "calBlueSat": -13,
+   "shadowHue": 129,
+   "shadowAmt": 11,
+   "midHue": 177,
+   "midAmt": 20,
+   "highHue": 267,
+   "highAmt": 3,
+   "mixer": {
+    "red": {
+     "hue": 5,
+     "sat": -11,
+     "lum": -42
+    },
+    "orange": {
+     "hue": 7,
+     "sat": -4,
+     "lum": 4
+    },
+    "yellow": {
+     "hue": -20,
+     "sat": -21,
+     "lum": -5
+    },
+    "green": {
+     "hue": -10,
+     "sat": -15,
+     "lum": -4
+    },
+    "blue": {
+     "hue": -25,
+     "sat": -25,
+     "lum": -3
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.027
+     ],
+     [
+      0.25,
+      0.201
+     ],
+     [
+      0.5,
+      0.534
+     ],
+     [
+      0.75,
+      0.782
+     ],
+     [
+      1,
+      0.962
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.061
+     ],
+     [
+      0.25,
+      0.216
+     ],
+     [
+      0.5,
+      0.575
+     ],
+     [
+      0.75,
+      0.78
+     ],
+     [
+      1,
+      0.947
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.075
+     ],
+     [
+      0.25,
+      0.209
+     ],
+     [
+      0.5,
+      0.52
+     ],
+     [
+      0.75,
+      0.68
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "vignette": 15,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.116 → 0.049"
+ },
+ {
+  "id": "ig-ad-hilltop",
+  "cat": "Insta Edits",
+  "name": "Teal Hilltop",
+  "note": "Grey sky turned soft teal, earthy grass — Akshay Dev",
+  "p": {
+   "exposure": -0.37,
+   "contrast": -20,
+   "highlights": -20,
+   "shadows": -40,
+   "whites": 45,
+   "temperature": 25,
+   "tint": 44,
+   "vibrance": -12,
+   "saturation": 3,
+   "density": 9,
+   "calRedHue": 2,
+   "calRedSat": 11,
+   "calGreenHue": -34,
+   "calGreenSat": 13,
+   "calBlueHue": 10,
+   "calBlueSat": 6,
+   "shadowHue": 197,
+   "shadowAmt": 57,
+   "midHue": 230,
+   "midAmt": 14,
+   "highHue": 0,
+   "highAmt": 32,
+   "mixer": {
+    "orange": {
+     "hue": -3,
+     "sat": -4,
+     "lum": 8
+    },
+    "yellow": {
+     "hue": 36,
+     "sat": 3,
+     "lum": -61
+    },
+    "green": {
+     "hue": 6,
+     "sat": 6,
+     "lum": -25
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.334
+     ],
+     [
+      0.5,
+      0.75
+     ],
+     [
+      0.75,
+      0.5
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.255
+     ],
+     [
+      0.5,
+      0.75
+     ],
+     [
+      0.75,
+      0.592
+     ],
+     [
+      1,
+      0.988
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.015
+     ],
+     [
+      0.25,
+      0.218
+     ],
+     [
+      0.5,
+      0.618
+     ],
+     [
+      0.75,
+      0.56
+     ],
+     [
+      1,
+      0.986
+     ]
+    ]
+   },
+   "vignette": 22,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.13 → 0.068"
+ },
+ {
+  "id": "ig-ad-prayerflags",
+  "cat": "Insta Edits",
+  "name": "Cyan Sky",
+  "note": "Blue sky pushed to vivid cyan with bright clouds — Akshay Dev",
+  "p": {
+   "exposure": 0,
+   "contrast": -17,
+   "highlights": 5,
+   "shadows": 20,
+   "whites": 5,
+   "blacks": 8,
+   "fade": 5,
+   "temperature": -10,
+   "tint": -23,
+   "vibrance": -28,
+   "calRedHue": -4,
+   "calRedSat": 20,
+   "calGreenHue": 31,
+   "calGreenSat": -2,
+   "calBlueHue": -47,
+   "calBlueSat": -21,
+   "shadowHue": 181,
+   "shadowAmt": 20,
+   "midHue": 172,
+   "midAmt": 48,
+   "highHue": 85,
+   "highAmt": 24,
+   "mixer": {
+    "red": {
+     "hue": 12,
+     "sat": -15,
+     "lum": -30
+    },
+    "orange": {
+     "hue": 1,
+     "sat": -25,
+     "lum": -16
+    },
+    "yellow": {
+     "hue": 3,
+     "sat": -32,
+     "lum": 3
+    },
+    "aqua": {
+     "hue": -1,
+     "sat": -1,
+     "lum": 29
+    },
+    "blue": {
+     "hue": -30,
+     "sat": 20,
+     "lum": 0
+    },
+    "purple": {
+     "hue": 3,
+     "sat": 8,
+     "lum": 0
+    },
+    "magenta": {
+     "hue": 2,
+     "sat": 0,
+     "lum": -6
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.019
+     ],
+     [
+      0.25,
+      0.063
+     ],
+     [
+      0.5,
+      0.384
+     ],
+     [
+      0.75,
+      0.834
+     ],
+     [
+      1,
+      0.964
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.013
+     ],
+     [
+      0.25,
+      0.304
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.79
+     ],
+     [
+      1,
+      0.999
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.287
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.71
+     ],
+     [
+      1,
+      0.972
+     ]
+    ]
+   },
+   "vignette": 12,
+   "saturation": 22,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.11 → 0.035"
+ },
+ {
+  "id": "ig-ad-shepherd",
+  "cat": "Insta Edits",
+  "name": "Shepherd Green",
+  "note": "Warm cream wool, green-teal haze, lush grass — Akshay Dev",
+  "p": {
+   "exposure": -0.3,
+   "contrast": -20,
+   "highlights": -6,
+   "shadows": -14,
+   "whites": -50,
+   "blacks": -28,
+   "temperature": 20,
+   "tint": 14,
+   "vibrance": 23,
+   "saturation": 28,
+   "density": 4,
+   "calRedHue": -13,
+   "calGreenHue": 25,
+   "calGreenSat": 14,
+   "calBlueHue": -17,
+   "shadowHue": 175,
+   "shadowAmt": 22,
+   "midHue": 147,
+   "midAmt": 24,
+   "highHue": 165,
+   "highAmt": 6,
+   "mixer": {
+    "red": {
+     "hue": 12,
+     "sat": 0,
+     "lum": -2
+    },
+    "orange": {
+     "hue": 8,
+     "sat": 4,
+     "lum": 53
+    },
+    "yellow": {
+     "hue": -5,
+     "sat": -25,
+     "lum": -71
+    },
+    "green": {
+     "hue": 0,
+     "sat": -14,
+     "lum": -16
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.584
+     ],
+     [
+      0.75,
+      0.617
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.603
+     ],
+     [
+      0.75,
+      0.684
+     ],
+     [
+      1,
+      0.971
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.003
+     ],
+     [
+      0.25,
+      0.274
+     ],
+     [
+      0.5,
+      0.518
+     ],
+     [
+      0.75,
+      0.6
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "vignette": 18,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.128 → 0.071"
+ },
+ {
+  "id": "ig-ad-foggymeadow",
+  "cat": "Insta Edits",
+  "name": "Foggy Meadow",
+  "note": "Cool teal mist over a dark green meadow — Akshay Dev",
+  "p": {
+   "exposure": -0.63,
+   "contrast": -2,
+   "highlights": 2,
+   "shadows": -27,
+   "whites": 12,
+   "blacks": -55,
+   "temperature": 7,
+   "tint": -7,
+   "vibrance": 13,
+   "saturation": 8,
+   "calRedHue": 8,
+   "calRedSat": 6,
+   "calGreenHue": 35,
+   "calGreenSat": 45,
+   "calBlueHue": -7,
+   "calBlueSat": 4,
+   "shadowHue": 277,
+   "shadowAmt": 18,
+   "midHue": 187,
+   "midAmt": 38,
+   "highHue": 161,
+   "highAmt": 45,
+   "mixer": {
+    "yellow": {
+     "hue": 8,
+     "sat": 9,
+     "lum": 47
+    },
+    "green": {
+     "hue": 13,
+     "sat": -30,
+     "lum": -82
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.3
+     ],
+     [
+      0.5,
+      0.46
+     ],
+     [
+      0.75,
+      0.723
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.52
+     ],
+     [
+      0.75,
+      0.72
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.047
+     ],
+     [
+      0.25,
+      0.164
+     ],
+     [
+      0.5,
+      0.491
+     ],
+     [
+      0.75,
+      0.669
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "vignette": 20,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.159 → 0.057"
+ },
+ {
   "id": "ig-midnightred",
   "cat": "Insta Edits",
   "name": "Midnight Red",
