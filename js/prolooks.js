@@ -1657,5 +1657,1854 @@ export const PRO_LOOKS = [
    "skinProtect": 30
   },
   "fitQuality": "ΔE 0.173 → 0.074"
+ },
+ {
+  "id": "ig-goldenpine",
+  "cat": "Insta Edits",
+  "name": "Golden Pine",
+  "note": "Sunlit gold foliage, rich red, soft film glow — Aiki's original LUT",
+  "p": {
+   "highlights": -23,
+   "shadows": -20,
+   "whites": -16,
+   "blacks": -8,
+   "temperature": 35,
+   "vibrance": -5,
+   "calRedHue": 20,
+   "calGreenHue": 31,
+   "calGreenSat": 30,
+   "calBlueHue": -18,
+   "shadowHue": 228,
+   "shadowAmt": 7,
+   "midHue": 155,
+   "midAmt": 13,
+   "highHue": 163,
+   "highAmt": 12,
+   "mixer": {
+    "red": {
+     "hue": -9,
+     "sat": 25,
+     "lum": 44
+    },
+    "orange": {
+     "hue": 6,
+     "sat": -5,
+     "lum": 57
+    },
+    "yellow": {
+     "hue": -18,
+     "sat": 10,
+     "lum": 27
+    },
+    "green": {
+     "hue": 0,
+     "sat": -4,
+     "lum": -9
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.567
+     ],
+     [
+      0.75,
+      0.675
+     ],
+     [
+      1,
+      0.972
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.534
+     ],
+     [
+      0.75,
+      0.7
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.03
+     ],
+     [
+      0.25,
+      0.257
+     ],
+     [
+      0.5,
+      0.475
+     ],
+     [
+      0.75,
+      0.723
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 10,
+   "halation": 10,
+   "skinProtect": 45
+  },
+  "fitQuality": "ΔE 0.091 → 0.081"
+ },
+ {
+  "id": "ig-templered",
+  "cat": "Insta Edits",
+  "name": "Temple Red",
+  "note": "Deep lacquer reds, clean bright skin — raw to cinematic",
+  "p": {
+   "exposure": 0.3,
+   "contrast": 20,
+   "highlights": 42,
+   "shadows": -42,
+   "whites": 34,
+   "temperature": 28,
+   "tint": 27,
+   "vibrance": 7,
+   "saturation": 16,
+   "density": 8,
+   "calRedHue": 5,
+   "calRedSat": 53,
+   "calGreenHue": -25,
+   "calGreenSat": 27,
+   "calBlueHue": -2,
+   "shadowHue": 16,
+   "shadowAmt": 38,
+   "midHue": 61,
+   "midAmt": 41,
+   "highHue": 38,
+   "highAmt": 13,
+   "mixer": {
+    "red": {
+     "hue": -1,
+     "sat": 3,
+     "lum": 7
+    },
+    "orange": {
+     "hue": 0,
+     "sat": 6,
+     "lum": -29
+    },
+    "yellow": {
+     "hue": -6,
+     "sat": 5,
+     "lum": -62
+    },
+    "aqua": {
+     "hue": 4,
+     "sat": 0,
+     "lum": -6
+    },
+    "blue": {
+     "hue": -10,
+     "sat": 18,
+     "lum": 21
+    },
+    "magenta": {
+     "hue": 12,
+     "sat": 13,
+     "lum": -48
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.053
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.584
+     ],
+     [
+      0.75,
+      0.937
+     ],
+     [
+      1,
+      0.94
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.032
+     ],
+     [
+      0.25,
+      0.239
+     ],
+     [
+      0.5,
+      0.606
+     ],
+     [
+      0.75,
+      0.85
+     ],
+     [
+      1,
+      0.961
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.03
+     ],
+     [
+      0.25,
+      0.239
+     ],
+     [
+      0.5,
+      0.584
+     ],
+     [
+      0.75,
+      0.834
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.111 → 0.03"
+ },
+ {
+  "id": "ig-goldenhourglow",
+  "cat": "Insta Edits",
+  "name": "Golden Hour Glow",
+  "note": "Warm backlit golden hour, glowing skin — Lightroom",
+  "p": {
+   "exposure": 0.3,
+   "contrast": -20,
+   "highlights": 27,
+   "shadows": 20,
+   "whites": -42,
+   "blacks": -15,
+   "fade": 16,
+   "temperature": 70,
+   "tint": -7,
+   "vibrance": 12,
+   "saturation": 20,
+   "calRedHue": 44,
+   "calRedSat": -20,
+   "calGreenHue": 21,
+   "calGreenSat": 54,
+   "calBlueHue": -10,
+   "calBlueSat": 6,
+   "shadowHue": 34,
+   "shadowAmt": 11,
+   "midHue": 83,
+   "midAmt": 10,
+   "highHue": 58,
+   "highAmt": 18,
+   "mixer": {
+    "red": {
+     "hue": -20,
+     "sat": -3,
+     "lum": 62
+    },
+    "orange": {
+     "hue": 22,
+     "sat": 5,
+     "lum": 16
+    },
+    "yellow": {
+     "hue": -13,
+     "sat": 3,
+     "lum": -33
+    },
+    "green": {
+     "hue": -6,
+     "sat": -8,
+     "lum": -14
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": 1,
+     "lum": 4
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.025
+     ],
+     [
+      0.25,
+      0.23
+     ],
+     [
+      0.5,
+      0.61
+     ],
+     [
+      0.75,
+      0.791
+     ],
+     [
+      1,
+      0.897
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.005
+     ],
+     [
+      0.25,
+      0.29
+     ],
+     [
+      0.5,
+      0.584
+     ],
+     [
+      0.75,
+      0.701
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.04
+     ],
+     [
+      0.25,
+      0.28
+     ],
+     [
+      0.5,
+      0.512
+     ],
+     [
+      0.75,
+      0.801
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 14,
+   "skinProtect": 35
+  },
+  "fitQuality": "ΔE 0.153 → 0.033"
+ },
+ {
+  "id": "ig-tealstreet",
+  "cat": "Insta Edits",
+  "name": "Teal Street",
+  "note": "Blue-teal tone with warm subject pop — Lightroom",
+  "p": {
+   "exposure": -0.63,
+   "contrast": 38,
+   "highlights": -39,
+   "shadows": -23,
+   "whites": -2,
+   "blacks": 21,
+   "fade": 2,
+   "temperature": -28,
+   "tint": -47,
+   "vibrance": 21,
+   "saturation": 23,
+   "calRedHue": -3,
+   "calRedSat": 5,
+   "calGreenHue": 44,
+   "calGreenSat": 30,
+   "calBlueHue": -22,
+   "calBlueSat": -9,
+   "shadowHue": 170,
+   "shadowAmt": 24,
+   "midHue": 175,
+   "midAmt": 54,
+   "highHue": 180,
+   "highAmt": 40,
+   "mixer": {
+    "red": {
+     "hue": 4,
+     "sat": 0,
+     "lum": 29
+    },
+    "orange": {
+     "hue": 5,
+     "sat": 7,
+     "lum": 42
+    },
+    "yellow": {
+     "hue": 0,
+     "sat": 0,
+     "lum": -5
+    },
+    "aqua": {
+     "hue": -8,
+     "sat": 7,
+     "lum": 0
+    },
+    "blue": {
+     "hue": -7,
+     "sat": -2,
+     "lum": 1
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.013
+     ],
+     [
+      0.25,
+      0.124
+     ],
+     [
+      0.5,
+      0.434
+     ],
+     [
+      0.75,
+      0.751
+     ],
+     [
+      1,
+      0.999
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.062
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.491
+     ],
+     [
+      0.75,
+      0.796
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.071
+     ],
+     [
+      0.25,
+      0.206
+     ],
+     [
+      0.5,
+      0.431
+     ],
+     [
+      0.75,
+      0.691
+     ],
+     [
+      1,
+      0.99
+     ]
+    ]
+   },
+   "vignette": 15,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.196 → 0.062"
+ },
+ {
+  "id": "ig-wf-field",
+  "cat": "Insta Edits",
+  "name": "Golden Field",
+  "note": "Sunset farm: lush greens, glowing gold sky — Wfilmlab powergrade",
+  "p": {
+   "exposure": 0.3,
+   "contrast": -20,
+   "highlights": -4,
+   "whites": -42,
+   "blacks": 10,
+   "fade": 8,
+   "temperature": 22,
+   "tint": -15,
+   "vibrance": -16,
+   "saturation": 6,
+   "density": 14,
+   "calRedHue": -4,
+   "calRedSat": 9,
+   "calGreenHue": 5,
+   "calGreenSat": 30,
+   "calBlueHue": -13,
+   "calBlueSat": -7,
+   "shadowHue": 224,
+   "shadowAmt": 49,
+   "midHue": 116,
+   "midAmt": 35,
+   "highHue": 81,
+   "highAmt": 32,
+   "mixer": {
+    "red": {
+     "hue": 8,
+     "sat": 20,
+     "lum": 27
+    },
+    "orange": {
+     "hue": -11,
+     "sat": 25,
+     "lum": -42
+    },
+    "yellow": {
+     "hue": 35,
+     "sat": 8,
+     "lum": -61
+    },
+    "green": {
+     "hue": 7,
+     "sat": 6,
+     "lum": -5
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": 0,
+     "lum": 7
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.256
+     ],
+     [
+      0.5,
+      0.588
+     ],
+     [
+      0.75,
+      0.652
+     ],
+     [
+      1,
+      0.939
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.486
+     ],
+     [
+      0.75,
+      0.65
+     ],
+     [
+      1,
+      0.975
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.046
+     ],
+     [
+      0.25,
+      0.249
+     ],
+     [
+      0.5,
+      0.443
+     ],
+     [
+      0.75,
+      0.711
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 8,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.07 → 0.027"
+ },
+ {
+  "id": "ig-wf-shore",
+  "cat": "Insta Edits",
+  "name": "Sunset Shore",
+  "note": "Grey shore turned amber sunset — Wfilmlab powergrade",
+  "p": {
+   "exposure": -0.63,
+   "contrast": -18,
+   "highlights": -67,
+   "shadows": -77,
+   "whites": -4,
+   "blacks": -28,
+   "temperature": 60,
+   "tint": 13,
+   "vibrance": 31,
+   "saturation": 22,
+   "calRedHue": 37,
+   "calRedSat": -8,
+   "calGreenHue": 46,
+   "calGreenSat": 47,
+   "calBlueHue": -14,
+   "calBlueSat": 9,
+   "shadowHue": 59,
+   "shadowAmt": 25,
+   "midHue": 48,
+   "midAmt": 56,
+   "highHue": 78,
+   "highAmt": 59,
+   "mixer": {
+    "red": {
+     "hue": 57,
+     "sat": 2,
+     "lum": 23
+    },
+    "orange": {
+     "hue": 16,
+     "sat": 16,
+     "lum": -8
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": -3,
+     "lum": 6
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.123
+     ],
+     [
+      0.25,
+      0.137
+     ],
+     [
+      0.5,
+      0.416
+     ],
+     [
+      0.75,
+      0.754
+     ],
+     [
+      1,
+      0.947
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.109
+     ],
+     [
+      0.25,
+      0.156
+     ],
+     [
+      0.5,
+      0.467
+     ],
+     [
+      0.75,
+      0.741
+     ],
+     [
+      1,
+      0.995
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.094
+     ],
+     [
+      0.25,
+      0.144
+     ],
+     [
+      0.5,
+      0.437
+     ],
+     [
+      0.75,
+      0.734
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 10,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.297 → 0.042"
+ },
+ {
+  "id": "ig-wf-royalblue",
+  "cat": "Insta Edits",
+  "name": "Royal Blue",
+  "note": "Saturated cobalt blues, warm rich skin — Wfilmlab powergrade",
+  "p": {
+   "exposure": -0.36,
+   "contrast": 20,
+   "highlights": -56,
+   "shadows": -8,
+   "whites": -12,
+   "blacks": 34,
+   "temperature": -30,
+   "tint": 37,
+   "vibrance": 33,
+   "saturation": 24,
+   "density": 24,
+   "calRedHue": 52,
+   "calRedSat": -19,
+   "calGreenHue": 9,
+   "calGreenSat": 42,
+   "calBlueHue": 15,
+   "calBlueSat": 44,
+   "shadowHue": 116,
+   "shadowAmt": 31,
+   "midHue": 43,
+   "midAmt": 20,
+   "highHue": 102,
+   "highAmt": 7,
+   "mixer": {
+    "red": {
+     "hue": 8,
+     "sat": 8,
+     "lum": 30
+    },
+    "orange": {
+     "hue": -7,
+     "sat": 12,
+     "lum": 30
+    },
+    "yellow": {
+     "hue": -13,
+     "sat": 0,
+     "lum": 3
+    },
+    "blue": {
+     "hue": -8,
+     "sat": 30,
+     "lum": -100
+    },
+    "purple": {
+     "hue": -44,
+     "sat": -1,
+     "lum": -47
+    },
+    "magenta": {
+     "hue": 1,
+     "sat": 0,
+     "lum": 4
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.2
+     ],
+     [
+      0.5,
+      0.493
+     ],
+     [
+      0.75,
+      0.797
+     ],
+     [
+      1,
+      0.976
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.04
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.491
+     ],
+     [
+      0.75,
+      0.765
+     ],
+     [
+      1,
+      0.983
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.1
+     ],
+     [
+      0.25,
+      0.233
+     ],
+     [
+      0.5,
+      0.405
+     ],
+     [
+      0.75,
+      0.681
+     ],
+     [
+      1,
+      0.998
+     ]
+    ]
+   },
+   "skinProtect": 35
+  },
+  "fitQuality": "ΔE 0.155 → 0.05"
+ },
+ {
+  "id": "ig-wf-summertree",
+  "cat": "Insta Edits",
+  "name": "Summer Tree",
+  "note": "Vivid summer greens with warm sun — Wfilmlab powergrade",
+  "p": {
+   "exposure": 0.3,
+   "contrast": -20,
+   "highlights": 9,
+   "shadows": 20,
+   "whites": -4,
+   "blacks": 4,
+   "fade": 4,
+   "temperature": 10,
+   "tint": 4,
+   "vibrance": 2,
+   "density": 5,
+   "calRedHue": -17,
+   "calRedSat": 5,
+   "calGreenHue": 10,
+   "calGreenSat": 37,
+   "calBlueHue": -7,
+   "calBlueSat": -6,
+   "shadowHue": 188,
+   "shadowAmt": 15,
+   "midHue": 179,
+   "midAmt": 24,
+   "highHue": 176,
+   "highAmt": 17,
+   "mixer": {
+    "red": {
+     "hue": 5,
+     "sat": 0,
+     "lum": 19
+    },
+    "orange": {
+     "hue": -6,
+     "sat": 15,
+     "lum": 71
+    },
+    "yellow": {
+     "hue": 31,
+     "sat": 0,
+     "lum": -30
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.216
+     ],
+     [
+      0.5,
+      0.552
+     ],
+     [
+      0.75,
+      0.792
+     ],
+     [
+      1,
+      0.986
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.004
+     ],
+     [
+      0.25,
+      0.255
+     ],
+     [
+      0.5,
+      0.529
+     ],
+     [
+      0.75,
+      0.767
+     ],
+     [
+      1,
+      0.957
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.04
+     ],
+     [
+      0.25,
+      0.262
+     ],
+     [
+      0.5,
+      0.504
+     ],
+     [
+      0.75,
+      0.732
+     ],
+     [
+      1,
+      0.971
+     ]
+    ]
+   },
+   "glow": 8,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.109 → 0.054"
+ },
+ {
+  "id": "ig-wf-wildflower",
+  "cat": "Insta Edits",
+  "name": "Wildflower",
+  "note": "Punchy yellow flowers, deep greens — Wfilmlab powergrade",
+  "p": {
+   "exposure": -0.3,
+   "highlights": 20,
+   "shadows": -20,
+   "blacks": 14,
+   "fade": 2,
+   "temperature": 3,
+   "tint": -17,
+   "vibrance": 21,
+   "saturation": 19,
+   "calRedHue": 9,
+   "calRedSat": -12,
+   "calGreenHue": 38,
+   "calGreenSat": 27,
+   "calBlueHue": -11,
+   "shadowHue": 228,
+   "shadowAmt": 11,
+   "midHue": 169,
+   "midAmt": 20,
+   "highHue": 119,
+   "highAmt": 23,
+   "mixer": {
+    "red": {
+     "hue": 3,
+     "sat": 1,
+     "lum": 0
+    },
+    "orange": {
+     "hue": -2,
+     "sat": 7,
+     "lum": 53
+    },
+    "yellow": {
+     "hue": -25,
+     "sat": 9,
+     "lum": 13
+    },
+    "green": {
+     "hue": 4,
+     "sat": -12,
+     "lum": -34
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": 3,
+     "lum": 0
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.526
+     ],
+     [
+      0.75,
+      0.775
+     ],
+     [
+      1,
+      0.985
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.018
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.521
+     ],
+     [
+      0.75,
+      0.755
+     ],
+     [
+      1,
+      0.995
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.063
+     ],
+     [
+      0.25,
+      0.228
+     ],
+     [
+      0.5,
+      0.484
+     ],
+     [
+      0.75,
+      0.696
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.1 → 0.084"
+ },
+ {
+  "id": "ig-wf-lamplight",
+  "cat": "Insta Edits",
+  "name": "Lamplight Mood",
+  "note": "Moody interior, warm lamps, deep blues — Wfilmlab powergrade",
+  "p": {
+   "exposure": -0.24,
+   "contrast": 20,
+   "highlights": -24,
+   "shadows": -18,
+   "whites": -4,
+   "blacks": 37,
+   "temperature": 5,
+   "tint": 5,
+   "vibrance": -13,
+   "saturation": -4,
+   "density": 5,
+   "calRedHue": 7,
+   "calRedSat": -3,
+   "calGreenHue": 23,
+   "calGreenSat": 25,
+   "calBlueHue": -11,
+   "calBlueSat": 9,
+   "shadowHue": 212,
+   "shadowAmt": 38,
+   "midHue": 206,
+   "midAmt": 8,
+   "highHue": 62,
+   "highAmt": 23,
+   "mixer": {
+    "red": {
+     "hue": -2,
+     "sat": 5,
+     "lum": -23
+    },
+    "orange": {
+     "hue": -8,
+     "sat": 13,
+     "lum": 12
+    },
+    "yellow": {
+     "hue": 0,
+     "sat": 5,
+     "lum": 12
+    },
+    "blue": {
+     "hue": -5,
+     "sat": 1,
+     "lum": -40
+    },
+    "purple": {
+     "hue": 0,
+     "sat": 4,
+     "lum": -4
+    },
+    "magenta": {
+     "hue": 7,
+     "sat": -4,
+     "lum": 14
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.003
+     ],
+     [
+      0.25,
+      0.224
+     ],
+     [
+      0.5,
+      0.596
+     ],
+     [
+      0.75,
+      0.786
+     ],
+     [
+      1,
+      0.996
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.004
+     ],
+     [
+      0.25,
+      0.207
+     ],
+     [
+      0.5,
+      0.556
+     ],
+     [
+      0.75,
+      0.792
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.003
+     ],
+     [
+      0.25,
+      0.207
+     ],
+     [
+      0.5,
+      0.517
+     ],
+     [
+      0.75,
+      0.72
+     ],
+     [
+      1,
+      0.949
+     ]
+    ]
+   },
+   "glow": 10,
+   "vignette": 15,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.117 → 0.074"
+ },
+ {
+  "id": "ig-wf-duskskyline",
+  "cat": "Insta Edits",
+  "name": "Dusk Skyline",
+  "note": "Overcast city turned orange dusk with dark towers — Wfilmlab powergrade",
+  "p": {
+   "exposure": -1,
+   "contrast": 27,
+   "highlights": -67,
+   "shadows": -80,
+   "temperature": 74,
+   "tint": -14,
+   "vibrance": 5,
+   "saturation": 19,
+   "density": 10,
+   "calRedHue": 16,
+   "calRedSat": 15,
+   "calGreenHue": 2,
+   "calGreenSat": 2,
+   "calBlueHue": -4,
+   "calBlueSat": 2,
+   "shadowHue": 97,
+   "shadowAmt": 46,
+   "midHue": 74,
+   "midAmt": 64,
+   "highHue": 49,
+   "highAmt": 72,
+   "mixer": {
+    "red": {
+     "hue": 15,
+     "sat": -1,
+     "lum": -1
+    },
+    "orange": {
+     "hue": -1,
+     "sat": 19,
+     "lum": -17
+    },
+    "purple": {
+     "hue": 2,
+     "sat": -6,
+     "lum": -2
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.036
+     ],
+     [
+      0.25,
+      0.077
+     ],
+     [
+      0.5,
+      0.29
+     ],
+     [
+      0.75,
+      0.748
+     ],
+     [
+      1,
+      0.898
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.035
+     ],
+     [
+      0.25,
+      0.117
+     ],
+     [
+      0.5,
+      0.397
+     ],
+     [
+      0.75,
+      0.827
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.049
+     ],
+     [
+      0.25,
+      0.166
+     ],
+     [
+      0.5,
+      0.367
+     ],
+     [
+      0.75,
+      0.769
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 8,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.36 → 0.021"
+ },
+ {
+  "id": "ig-wf-beachfilm",
+  "cat": "Insta Edits",
+  "name": "Beach Film",
+  "note": "Deep blue sky, warm sand, filmic contrast — Wfilmlab powergrade",
+  "p": {
+   "exposure": -0.63,
+   "contrast": -42,
+   "highlights": -42,
+   "shadows": -88,
+   "whites": -4,
+   "blacks": -13,
+   "temperature": -24,
+   "tint": 6,
+   "vibrance": 22,
+   "saturation": 21,
+   "density": 20,
+   "calRedHue": 39,
+   "calRedSat": -8,
+   "calGreenHue": 17,
+   "calGreenSat": 61,
+   "calBlueHue": -29,
+   "calBlueSat": 4,
+   "shadowHue": 94,
+   "shadowAmt": 42,
+   "midHue": 54,
+   "midAmt": 34,
+   "highHue": 128,
+   "highAmt": 29,
+   "mixer": {
+    "red": {
+     "hue": -3,
+     "sat": 2,
+     "lum": 3
+    },
+    "orange": {
+     "hue": -4,
+     "sat": 3,
+     "lum": -2
+    },
+    "blue": {
+     "hue": -16,
+     "sat": 27,
+     "lum": -74
+    },
+    "purple": {
+     "hue": -7,
+     "sat": -1,
+     "lum": -56
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": -5,
+     "lum": 4
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.061
+     ],
+     [
+      0.25,
+      0.062
+     ],
+     [
+      0.5,
+      0.424
+     ],
+     [
+      0.75,
+      0.787
+     ],
+     [
+      1,
+      0.998
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.028
+     ],
+     [
+      0.25,
+      0.18
+     ],
+     [
+      0.5,
+      0.46
+     ],
+     [
+      0.75,
+      0.862
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.21
+     ],
+     [
+      0.5,
+      0.424
+     ],
+     [
+      0.75,
+      0.704
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.31 → 0.047"
+ },
+ {
+  "id": "ig-softportrait",
+  "cat": "Insta Edits",
+  "name": "Soft Portrait",
+  "note": "Warm glowing skin, deep navy tones, gentle contrast — Lightroom portrait edit",
+  "p": {
+   "exposure": -0.3,
+   "contrast": 20,
+   "highlights": -48,
+   "shadows": 7,
+   "whites": -4,
+   "temperature": 13,
+   "tint": 24,
+   "vibrance": 6,
+   "saturation": -4,
+   "calRedHue": 21,
+   "calRedSat": 19,
+   "calGreenHue": 36,
+   "calGreenSat": 52,
+   "calBlueHue": -14,
+   "calBlueSat": -3,
+   "shadowHue": 270,
+   "shadowAmt": 8,
+   "midHue": 213,
+   "midAmt": 19,
+   "highHue": 216,
+   "highAmt": 8,
+   "mixer": {
+    "red": {
+     "hue": 4,
+     "sat": 5,
+     "lum": 90
+    },
+    "orange": {
+     "hue": 22,
+     "sat": 0,
+     "lum": 53
+    },
+    "yellow": {
+     "hue": 0,
+     "sat": -13,
+     "lum": -12
+    },
+    "blue": {
+     "hue": 3,
+     "sat": 8,
+     "lum": 39
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.198
+     ],
+     [
+      0.5,
+      0.492
+     ],
+     [
+      0.75,
+      0.771
+     ],
+     [
+      1,
+      0.988
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.216
+     ],
+     [
+      0.5,
+      0.494
+     ],
+     [
+      0.75,
+      0.773
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.216
+     ],
+     [
+      0.5,
+      0.485
+     ],
+     [
+      0.75,
+      0.751
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "skinProtect": 25
+  },
+  "fitQuality": "ΔE 0.081 → 0.039"
+ },
+ {
+  "id": "ig-lavendersky",
+  "cat": "Insta Edits",
+  "name": "Lavender Sky",
+  "note": "Deep blue sky, violet lavender, copper hair — Lightroom (@lredit_or)",
+  "p": {
+   "exposure": -0.3,
+   "contrast": 17,
+   "highlights": -42,
+   "shadows": -38,
+   "whites": 26,
+   "blacks": -27,
+   "temperature": -50,
+   "tint": 15,
+   "vibrance": 49,
+   "saturation": 23,
+   "density": 35,
+   "calRedHue": 11,
+   "calRedSat": 25,
+   "calGreenHue": -11,
+   "calGreenSat": 31,
+   "calBlueHue": -12,
+   "calBlueSat": 19,
+   "shadowHue": 62,
+   "shadowAmt": 16,
+   "midHue": 94,
+   "midAmt": 19,
+   "highHue": 190,
+   "highAmt": 20,
+   "mixer": {
+    "red": {
+     "hue": -5,
+     "sat": -2,
+     "lum": 3
+    },
+    "orange": {
+     "hue": 7,
+     "sat": 9,
+     "lum": 30
+    },
+    "yellow": {
+     "hue": -3,
+     "sat": -5,
+     "lum": -1
+    },
+    "blue": {
+     "hue": -44,
+     "sat": 71,
+     "lum": -82
+    },
+    "purple": {
+     "hue": -71,
+     "sat": -10,
+     "lum": -45
+    },
+    "magenta": {
+     "hue": -1,
+     "sat": 13,
+     "lum": -61
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.19
+     ],
+     [
+      0.5,
+      0.514
+     ],
+     [
+      0.75,
+      0.828
+     ],
+     [
+      1,
+      0.986
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.17
+     ],
+     [
+      0.5,
+      0.422
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.009
+     ],
+     [
+      0.25,
+      0.198
+     ],
+     [
+      0.5,
+      0.439
+     ],
+     [
+      0.75,
+      0.78
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "clarity": 10,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.179 → 0.048"
+ },
+ {
+  "id": "ig-midnightred",
+  "cat": "Insta Edits",
+  "name": "Midnight Red",
+  "note": "City after midnight: navy-black shadows, red neon on skin — inspired by @2.a.m_._",
+  "p": {
+   "exposure": -0.45,
+   "contrast": 34,
+   "highlights": -28,
+   "shadows": -22,
+   "whites": -8,
+   "blacks": -34,
+   "temperature": -16,
+   "tint": 6,
+   "vibrance": 12,
+   "saturation": 4,
+   "density": 35,
+   "shadowHue": 245,
+   "shadowAmt": 42,
+   "midHue": 215,
+   "midAmt": 14,
+   "highHue": 32,
+   "highAmt": 30,
+   "mixer": {
+    "red": {
+     "hue": 0,
+     "sat": 28,
+     "lum": -6
+    },
+    "orange": {
+     "hue": -16,
+     "sat": 22,
+     "lum": -4
+    },
+    "yellow": {
+     "hue": -22,
+     "sat": -25,
+     "lum": -10
+    },
+    "green": {
+     "hue": 0,
+     "sat": -60,
+     "lum": -30
+    },
+    "aqua": {
+     "hue": 10,
+     "sat": -15,
+     "lum": -15
+    },
+    "blue": {
+     "hue": 0,
+     "sat": 12,
+     "lum": -25
+    }
+   },
+   "curves": {
+    "rgb": [
+     [
+      0,
+      0.02
+     ],
+     [
+      0.25,
+      0.18
+     ],
+     [
+      0.75,
+      0.78
+     ],
+     [
+      1,
+      0.97
+     ]
+    ]
+   },
+   "halation": 30,
+   "glow": 14,
+   "vignette": 30,
+   "grain": 12,
+   "skinProtect": 10
+  },
+  "fitQuality": "hand-built from recipe"
  }
 ];
