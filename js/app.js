@@ -2,7 +2,7 @@ import { BANDS, LUT_SIZE, autoCorrect, buildLut, curveTable, defaultParams, hueS
 import { CATEGORIES, PALETTES, PRESETS } from "./presets.js";
 import { Renderer } from "./renderer.js";
 import { FrameInterpolator } from "./interpolate.js";
-import { TEXT_STYLES, drawTextLayers, loadTextFonts, registerUserFont, styleById } from "./text.js";
+import { TEXT_COLORS, TEXT_STYLES, drawTextLayers, loadTextFonts, registerUserFont, styleById } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -596,16 +596,28 @@ $("letterbox").addEventListener("change", (e) => {
 });
 
 // ---------------------------------------------------------------- text: titles and subtitles
+// Editing works on the photo itself, like a phone editing app: tap a style to
+// add text (the editor opens), drag it anywhere, pinch to resize and turn it,
+// tap it to change the words, style and colour.
 
 const userFonts = []; // { id, name, family } fonts the user imported (kept on this device)
 
+/** Index of the text layer under a pointer event, or -1. Works for turned text. */
 function textHit(e) {
   if (!textBoxes.length) return -1;
   const r = canvas.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   for (let i = textBoxes.length - 1; i >= 0; i--) {
     const b = textBoxes[i];
-    if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i;
+    // pointer in output pixels, then undo the layer's rotation about its centre
+    let px = ((e.clientX - r.left) / r.width) * b.W, py = ((e.clientY - r.top) / r.height) * b.H;
+    if (b.rot) {
+      const c = Math.cos(-b.rot), s = Math.sin(-b.rot), dx = px - b.cx, dy = py - b.cy;
+      px = b.cx + dx * c - dy * s;
+      py = b.cy + dx * s + dy * c;
+    }
+    // a little extra margin so small subtitles are easy to grab with a finger
+    const m = 0.03 * Math.min(b.W, b.H);
+    if (px >= b.x0 - m && px <= b.x1 + m && py >= b.y0 - m && py <= b.y1 + m) return i;
   }
   return -1;
 }
@@ -613,34 +625,57 @@ function textHit(e) {
 function selectText(i) {
   state.textSel = i;
   syncTextUi();
+  placeTextFrame();
 }
 
 function syncTextUi() {
   const t = state.texts[state.textSel];
-  $("textEdit").hidden = !t;
   document.querySelectorAll(".text-style").forEach((b) => b.classList.toggle("active", !!t && b.dataset.id === t.style));
-  if (!t) return;
-  if (document.activeElement !== $("textInput")) $("textInput").value = t.text;
-  $("textScale").value = Math.round(t.scale * 100);
-  $("textScaleOut").textContent = Math.round(t.scale * 100);
-  paintFill($("textScale"));
-  const st = styleById(t.style);
-  $("textFont").replaceChildren(
-    new Option(`Built-in (${st.ref === st.name ? st.name : st.ref + " look-alike"})`, ""),
-    ...userFonts.map((f) => new Option(f.name, f.family)),
-  );
-  $("textFont").value = t.font ?? "";
+}
+
+/** The dashed frame around the selected text (preview only, never exported). */
+function placeTextFrame() {
+  const f = $("textFrame");
+  const b = textBoxes[state.textSel];
+  if (!b || !state.texts[state.textSel] || document.body.classList.contains("fullview")) { f.hidden = true; return; }
+  const r = canvas.getBoundingClientRect(), st = $("stage").getBoundingClientRect();
+  const k = r.width / b.W;
+  const bx = r.left - st.left + b.x0 * k, by = r.top - st.top + b.y0 * k;
+  const cx = r.left - st.left + b.cx * k, cy = r.top - st.top + b.cy * k;
+  Object.assign(f.style, {
+    left: `${bx}px`, top: `${by}px`, width: `${(b.x1 - b.x0) * k}px`, height: `${(b.y1 - b.y0) * k}px`,
+    // turn about the layer's centre, as the text itself is
+    transformOrigin: `${cx - bx}px ${cy - by}px`, transform: `rotate(${b.rot}rad)`,
+  });
+  f.hidden = false;
+}
+$("tfDelete").addEventListener("pointerdown", (e) => e.stopPropagation());
+$("tfDelete").addEventListener("click", () => removeText(state.textSel));
+
+function removeText(i) {
+  if (i < 0 || !state.texts[i]) return;
+  state.texts.splice(i, 1);
+  selectText(-1);
+  onTextChanged();
 }
 
 function addText(styleId) {
   const st = styleById(styleId);
-  state.texts.push({ style: st.id, text: st.sample, x: 0.5, y: st.y ?? 0.5, scale: 1, font: null });
+  state.texts.push({ style: st.id, text: st.sample, x: 0.5, y: st.y ?? 0.5, scale: 1, rot: 0, font: null, color: st.color ?? "#ffffff" });
   selectText(state.texts.length - 1);
   onTextChanged();
 }
 
-// Style gallery: tapping a style restyles the selected text (keeping your
-// words), or adds a new one when nothing is selected.
+/** Restyle a layer, keeping the user's words (the sample text follows the style). */
+function restyle(t, styleId) {
+  const old = styleById(t.style), st = styleById(styleId);
+  if (t.text === old.sample) t.text = st.sample;
+  if ((old.y ?? 0.5) !== (st.y ?? 0.5) && t.y === (old.y ?? 0.5)) t.y = st.y ?? 0.5;
+  t.style = st.id;
+}
+
+// Style gallery in the panel: restyle the selected text, or add a new one
+// (and open the editor straight away, ready to type).
 for (const st of TEXT_STYLES) {
   const b = document.createElement("button");
   b.className = "text-style";
@@ -654,11 +689,8 @@ for (const st of TEXT_STYLES) {
   b.append(c, label);
   b.addEventListener("click", () => {
     const t = state.texts[state.textSel];
-    if (!t) return addText(st.id);
-    const old = styleById(t.style);
-    if (t.text === old.sample) t.text = st.sample;
-    if ((old.y ?? 0.5) !== (st.y ?? 0.5) && t.y === (old.y ?? 0.5)) t.y = st.y ?? 0.5;
-    t.style = st.id;
+    if (!t) { addText(st.id); openTextEditor(state.texts.length - 1, true); return; }
+    restyle(t, st.id);
     syncTextUi();
     onTextChanged();
   });
@@ -668,7 +700,7 @@ for (const st of TEXT_STYLES) {
   const add = document.createElement("button");
   add.className = "text-style text-add";
   add.innerHTML = `<span class="text-add-plus" aria-hidden="true">+</span><span>New text</span>`;
-  add.addEventListener("click", () => addText(state.texts[state.textSel]?.style ?? "glou"));
+  add.addEventListener("click", () => { addText(state.texts[state.textSel]?.style ?? "glou"); openTextEditor(state.texts.length - 1, true); });
   $("textStyles").append(add);
 }
 
@@ -686,48 +718,122 @@ function paintStyleTiles() {
     ctx.fillRect(0, 0, 320, 190);
     // previews: the style's own sample, drawn large enough to read on a small tile
     const sample = st.plain ? st.sample.split("\n").pop() : st.sample;
-    drawTextLayers(scratch.getContext("2d"), 320, 190, [{ style: st.id, text: sample, x: 0.5, y: 0.5, scale: st.plain ? 2.3 : 2.05 }]);
+    drawTextLayers(scratch.getContext("2d"), 320, 190, [{ style: st.id, text: sample, x: 0.5, y: 0.5, scale: st.plain ? 2.3 : 2.05, color: st.color }]);
     ctx.drawImage(scratch, 0, 0);
   }
 }
 loadTextFonts().then(() => { paintStyleTiles(); onTextChanged(); });
 
-$("textInput").addEventListener("input", (e) => {
-  const t = state.texts[state.textSel];
+// ---- the on-photo editor: words, style, colour, font
+let editing = null; // { i, before, isNew }
+for (const st of TEXT_STYLES) {
+  const b = document.createElement("button");
+  b.className = "te-style";
+  b.dataset.id = st.id;
+  b.textContent = st.name;
+  b.setAttribute("role", "radio");
+  b.addEventListener("click", () => {
+    const t = state.texts[editing?.i];
+    if (!t) return;
+    restyle(t, st.id);
+    $("teInput").value = t.text;
+    syncEditor();
+    onTextChanged();
+  });
+  $("teStyles").append(b);
+}
+for (const [hex, name] of TEXT_COLORS) {
+  const b = document.createElement("button");
+  b.className = "te-color";
+  b.dataset.color = hex;
+  b.title = name;
+  b.setAttribute("aria-label", name);
+  b.setAttribute("role", "radio");
+  b.style.background = hex;
+  b.addEventListener("click", () => {
+    const t = state.texts[editing?.i];
+    if (!t) return;
+    t.color = hex;
+    syncEditor();
+    onTextChanged();
+  });
+  $("teColors").append(b);
+}
+
+function syncEditor() {
+  const t = state.texts[editing?.i];
+  if (!t) return;
+  const st = styleById(t.style);
+  document.querySelectorAll(".te-style").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === t.style));
+  document.querySelectorAll(".te-color").forEach((b) => b.setAttribute("aria-checked", b.dataset.color === (t.color || "#ffffff")));
+  // the typing box previews the chosen font and colour
+  Object.assign($("teInput").style, {
+    fontFamily: `"${t.font || st.family}"`, fontWeight: st.weight ?? 400, color: t.color || "#fff",
+    letterSpacing: st.track ? `${st.track}em` : "",
+  });
+  $("teFont").replaceChildren(
+    new Option(`Built-in (${st.ref === st.name ? st.name : st.ref + " look-alike"})`, ""),
+    ...userFonts.map((f) => new Option(f.name, f.family)),
+    new Option("Import a font…", "__import"),
+  );
+  $("teFont").value = t.font ?? "";
+}
+
+function openTextEditor(i, isNew = false) {
+  const t = state.texts[i];
+  if (!t) return;
+  selectText(i);
+  editing = { i, before: { ...t }, isNew };
+  $("teInput").value = t.text;
+  syncEditor();
+  $("textEditor").hidden = false;
+  document.body.classList.add("editing-text");
+  $("teInput").focus();
+  if (isNew) $("teInput").select();
+}
+function closeTextEditor(commit) {
+  if (!editing) return;
+  const t = state.texts[editing.i];
+  if (t && !commit) {
+    if (editing.isNew) state.texts.splice(editing.i, 1);
+    else Object.assign(t, editing.before);
+  } else if (t && !t.text.trim()) state.texts.splice(editing.i, 1); // empty text: remove it
+  editing = null;
+  $("textEditor").hidden = true;
+  document.body.classList.remove("editing-text");
+  $("teInput").blur();
+  if (!state.texts[state.textSel]) state.textSel = -1;
+  syncTextUi();
+  onTextChanged();
+}
+$("teInput").addEventListener("input", (e) => {
+  const t = state.texts[editing?.i];
   if (!t) return;
   t.text = e.target.value;
   onTextChanged();
 });
-$("textScale").addEventListener("input", (e) => {
-  const t = state.texts[state.textSel];
-  if (!t) return;
-  t.scale = +e.target.value / 100;
-  $("textScaleOut").textContent = e.target.value;
-  paintFill(e.target);
-  onTextChanged();
+$("teDone").addEventListener("click", () => closeTextEditor(true));
+$("teCancel").addEventListener("click", () => closeTextEditor(false));
+$("teRemove").addEventListener("click", () => {
+  if (!editing) return;
+  const i = editing.i;
+  editing = null;
+  $("textEditor").hidden = true;
+  document.body.classList.remove("editing-text");
+  removeText(i);
 });
-$("textFont").addEventListener("change", (e) => {
-  const t = state.texts[state.textSel];
+$("teFont").addEventListener("change", (e) => {
+  const t = state.texts[editing?.i];
   if (!t) return;
+  if (e.target.value === "__import") { e.target.value = t.font ?? ""; $("fontFile").click(); return; }
   t.font = e.target.value || null;
+  syncEditor();
   onTextChanged();
 });
-$("textCenter").addEventListener("click", () => {
-  const t = state.texts[state.textSel];
-  if (!t) return;
-  t.x = 0.5;
-  t.y = styleById(t.style).y ?? 0.5;
-  onTextChanged();
-});
-$("textDelete").addEventListener("click", () => {
-  if (state.textSel < 0) return;
-  state.texts.splice(state.textSel, 1);
-  selectText(-1);
-  onTextChanged();
-});
+window.addEventListener("keydown", (e) => { if (editing && e.key === "Escape") closeTextEditor(false); });
 
 // Your own fonts (for example the exact Gloucester MT or Vivaldi): loaded from
-// a file, kept on this device only, offered in the Font list.
+// a file, kept on this device only, offered in the editor's Font list.
 async function addUserFont(rec) {
   const family = await registerUserFont(rec.id, rec.data);
   userFonts.push({ id: rec.id, name: rec.name, family });
@@ -747,13 +853,12 @@ $("fontFile").addEventListener("change", async (e) => {
       alert(`${file.name}: this font file couldn't be read.`);
     }
   }
-  const t = state.texts[state.textSel];
+  const t = state.texts[editing?.i ?? state.textSel];
   if (family && t) { t.font = family; onTextChanged(); }
-  syncTextUi();
+  syncEditor();
 });
 dbAll(FONT_STORE).then(async (recs) => {
   for (const rec of recs) { try { await addUserFont(rec); } catch { /* skip a broken file */ } }
-  syncTextUi();
 }).catch(() => { /* IndexedDB unavailable */ });
 
 // ---------------------------------------------------------------- copy a look
@@ -968,6 +1073,7 @@ function draw() {
   }
   fitCanvas();
   syncOverlay(renderer, canvas.width, canvas.height, overlay);
+  placeTextFrame();
   const showOriginal = state.holdOriginal || state.viewMode === "original";
   const split = showOriginal ? 1.01 : state.viewMode === "split" ? +(canvas.dataset.split ?? 0.5) : -1;
   placeSplitHandle();
@@ -1044,6 +1150,7 @@ let fullscreenRequested = false;
 function setFullView(on) {
   document.body.classList.toggle("fullview", on);
   if ($("fullClose")) $("fullClose").hidden = !on;
+  if ($("fullBack")) $("fullBack").hidden = !on;
   if ($("fsHint")) $("fsHint").hidden = !on;
   view.zoom = 1;
   view.panX = view.panY = 0;
@@ -1060,7 +1167,8 @@ function setFullView(on) {
   requestDraw();
 }
 // Optional chaining: an older cached page without these buttons must still work.
-for (const id of ["fullView", "fullClose"]) $(id)?.addEventListener("pointerdown", (e) => e.stopPropagation());
+for (const id of ["fullView", "fullClose", "fullBack"]) $(id)?.addEventListener("pointerdown", (e) => e.stopPropagation());
+$("fullBack")?.addEventListener("click", () => setFullView(false));
 $("fullView")?.addEventListener("click", () => setFullView(true));
 $("fullClose")?.addEventListener("click", () => setFullView(false));
 document.addEventListener("fullscreenchange", () => {
@@ -1091,7 +1199,7 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
 {
   const stage = $("stage");
   const pts = new Map();
-  let mode = null, holdTimer = 0, pinch = null, moved = 0, lastTap = { t: 0, x: 0, y: 0 };
+  let mode = null, holdTimer = 0, pinch = null, moved = 0, lastTap = { t: 0, x: 0, y: 0 }, downAt = 0, textPinch = null;
   const rel = (x, y) => {
     const r = stage.getBoundingClientRect();
     return [x - r.left - r.width / 2, y - r.top - r.height / 2];
@@ -1103,7 +1211,15 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     moved = 0;
-    if (pts.size === 2) {
+    if (pts.size === 1) downAt = performance.now();
+    if (pts.size === 2 && state.texts[state.textSel] && (mode === "text" || document.body.dataset.mtab === "text")) {
+      // two fingers on selected text: resize and turn it instead of zooming the photo
+      endHold();
+      const [[x1, y1], [x2, y2]] = [...pts.values()];
+      const t = state.texts[state.textSel];
+      textPinch = { d: Math.hypot(x2 - x1, y2 - y1), a: Math.atan2(y2 - y1, x2 - x1), scale: t.scale, rot: t.rot || 0 };
+      mode = "textpinch";
+    } else if (pts.size === 2) {
       endHold();
       const [[x1, y1], [x2, y2]] = [...pts.values()];
       pinch = { d: Math.hypot(x2 - x1, y2 - y1), zoom: view.zoom, mid: rel((x1 + x2) / 2, (y1 + y2) / 2), pan: [view.panX, view.panY] };
@@ -1121,7 +1237,18 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
     if (!prev) return;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
-    if (mode === "pinch" && pts.size === 2) {
+    if (mode === "textpinch" && pts.size === 2) {
+      const [[x1, y1], [x2, y2]] = [...pts.values()];
+      const t = state.texts[state.textSel];
+      if (t) {
+        t.scale = Math.min(6, Math.max(0.2, textPinch.scale * (Math.hypot(x2 - x1, y2 - y1) / textPinch.d)));
+        let rot = textPinch.rot + Math.atan2(y2 - y1, x2 - x1) - textPinch.a;
+        // settle onto straight when close, so text is easy to level again
+        if (Math.abs(((rot + Math.PI) % (2 * Math.PI)) - Math.PI) < 0.06) rot = 0;
+        t.rot = rot;
+        onTextChanged();
+      }
+    } else if (mode === "pinch" && pts.size === 2) {
       const [[x1, y1], [x2, y2]] = [...pts.values()];
       const z = Math.min(8, Math.max(1, pinch.zoom * (Math.hypot(x2 - x1, y2 - y1) / pinch.d)));
       const mid = rel((x1 + x2) / 2, (y1 + y2) / 2);
@@ -1151,7 +1278,10 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
     pts.delete(e.pointerId);
     endHold();
     if (pts.size === 0) {
-      if (mode !== "pinch" && mode !== "text" && moved < 10 && e.type === "pointerup") {
+      const tap = moved < 8 && e.type === "pointerup" && performance.now() - downAt < 450;
+      if (mode === "text" && tap) openTextEditor(state.textSel); // tap on text: edit it
+      else if (mode === "hold" && tap && state.textSel >= 0) selectText(-1); // tap elsewhere: deselect
+      if (mode !== "pinch" && mode !== "text" && mode !== "textpinch" && moved < 10 && e.type === "pointerup") {
         const now = performance.now();
         if (now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
           const [cx, cy] = rel(e.clientX, e.clientY);
@@ -1160,12 +1290,18 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
         } else lastTap = { t: now, x: e.clientX, y: e.clientY };
       }
       mode = null;
-    } else if (pts.size === 1) mode = view.zoom > 1 ? "pan" : null;
+    } else if (pts.size === 1) mode = mode === "textpinch" ? "text" : view.zoom > 1 ? "pan" : null;
   };
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) stage.addEventListener(ev, up);
   stage.addEventListener("wheel", (e) => {
     if (!state.source) return;
     e.preventDefault();
+    const t = state.texts[state.textSel];
+    if (t && textHit(e) === state.textSel) {
+      t.scale = Math.min(6, Math.max(0.2, t.scale * Math.exp(-e.deltaY * 0.0015)));
+      onTextChanged();
+      return;
+    }
     const [cx, cy] = rel(e.clientX, e.clientY);
     setZoom(view.zoom * Math.exp(-e.deltaY * 0.0015), cx, cy);
   }, { passive: false });
@@ -1462,6 +1598,8 @@ async function probeVideo(source) {
     if (track) {
       source.fps = await measureFps(track);
       source.codec = track.codec;
+      const tags = await readQuickTimeMeta(source.file).catch(() => []);
+      source.camera = metaText(tags.find((t) => t.key === "com.apple.quicktime.model")) || null;
       source.duration = await input.computeDuration();
     }
     if (state.source === source) showDims();
@@ -1583,6 +1721,7 @@ $("export").addEventListener("click", () => {
     const secs = src.duration ? `${src.duration.toFixed(1)} s` : "";
     const engine = "VideoEncoder" in window ? "frame-exact export" : "real-time export only (this browser lacks WebCodecs)";
     $("clipInfo").textContent = `Your clip as received: ${src.width}×${src.height}, ${codecName}, ${src.fps ? Math.round(src.fps) + " fps" : "frame rate unknown"}${secs ? ", " + secs : ""}, ${(src.file.size / 1e6).toFixed(0)} MB. Engine: ${engine}.`;
+    if (src.camera) $("clipInfo").textContent += ` Camera tags kept: ${src.camera}${/ray-ban|meta/i.test(src.camera) ? " (Instagram can still show \"Made with Ray-Ban Meta\")" : ""}.`;
     // iPhone records high frame rates in HEVC; a large clip handed over as
     // H.264 at 30 fps or less is usually a converted "Most Compatible" copy.
     $("convertTip").hidden = !(IS_IOS && src.fps && src.fps <= 31 && src.codec === "avc" && Math.max(src.width, src.height) >= 1920);
@@ -1715,7 +1854,7 @@ async function pickEncoding(MB, dw, dh, fps) {
  * (OPFS) and is shared from there. Falls back to memory where OPFS writing
  * isn't available.
  */
-async function exportTarget(MB) {
+async function exportTarget(MB, sourceMeta = []) {
   try {
     const root = await navigator.storage.getDirectory();
     const handle = await root.getFileHandle("bevgradz-export.mp4", { create: true });
@@ -1725,14 +1864,14 @@ async function exportTarget(MB) {
       result: async () => {
         try {
           const file = await handle.getFile();
-          const patch = await fullFrameRatePatch(file);
+          const patch = await metadataPatch(file, sourceMeta);
           if (patch) {
             const w = await handle.createWritable({ keepExistingData: true });
             await w.write({ type: "write", position: patch.sizeAt, data: patch.size });
             await w.write({ type: "write", position: file.size, data: patch.meta });
             await w.close();
           }
-        } catch (err) { console.warn("Couldn't tag the export for real-time playback:", err); }
+        } catch (err) { console.warn("Couldn't write the export's metadata:", err); }
         return handle.getFile();
       },
     };
@@ -1742,7 +1881,7 @@ async function exportTarget(MB) {
       target, onDisk: false,
       result: async () => {
         const blob = new Blob([target.buffer], { type: "video/mp4" });
-        const patch = await fullFrameRatePatch(blob).catch(() => null);
+        const patch = await metadataPatch(blob, sourceMeta).catch(() => null);
         if (!patch) return blob;
         new Uint8Array(target.buffer).set(patch.size, patch.sizeAt);
         return new Blob([target.buffer, patch.meta], { type: "video/mp4" });
@@ -1751,18 +1890,10 @@ async function exportTarget(MB) {
   }
 }
 
-/**
- * iPhone Photos and QuickTime play any video of 85 fps or more as slow motion
- * unless the file says otherwise, so Smooth 120 (and 120 fps originals) came
- * out as slo-mo. The camera marks real-time high-frame-rate clips with
- * com.apple.quicktime.full-frame-rate-playback-intent = 1 in a QuickTime
- * metadata box directly inside moov; this builds that same box, byte for byte
- * as the iPhone writes it, to append as the last child of moov (which ends the
- * file, as the export doesn't use fast start). Returns the new moov size field
- * and where it goes, plus the box, or null if the layout isn't as expected.
- */
-async function fullFrameRatePatch(blob) {
-  let pos = 0, moov = null;
+/** Top-level boxes of an MP4/MOV file: [{ type, pos, size, big }]. */
+async function topBoxes(blob) {
+  const out = [];
+  let pos = 0;
   while (pos + 8 <= blob.size) {
     const v = new DataView(await blob.slice(pos, pos + 16).arrayBuffer());
     let size = v.getUint32(0);
@@ -1770,10 +1901,100 @@ async function fullFrameRatePatch(blob) {
     const big = size === 1;
     if (big) size = Number(v.getBigUint64(8));
     if (size === 0) size = blob.size - pos;
-    if (size < 8) return null;
-    if (type === "moov") moov = { pos, size, big };
+    if (size < 8) break;
+    out.push({ type, pos, size, big });
     pos += size;
   }
+  return out;
+}
+
+const INTENT_KEY = "com.apple.quicktime.full-frame-rate-playback-intent";
+
+/**
+ * The QuickTime metadata the camera wrote (moov/meta with "mdta" keys):
+ * model, make, date, location and so on. Ray-Ban Meta glasses mark their
+ * clips here (model "Ray-Ban Meta Smart Glasses 2", comment
+ * "app=Meta AI&device=…"), which is how Instagram shows "Made with Ray-Ban
+ * Meta". Returns [{ key, data }] where data is the payload of each value's
+ * "data" atom (type, locale, value), copied byte for byte.
+ */
+async function readQuickTimeMeta(file) {
+  const moov = (await topBoxes(file)).find((b) => b.type === "moov");
+  if (!moov || moov.size > 64e6) return [];
+  const m = new Uint8Array(await file.slice(moov.pos, moov.pos + moov.size).arrayBuffer());
+  const dv = new DataView(m.buffer);
+  const type = (at) => String.fromCharCode(m[at + 4], m[at + 5], m[at + 6], m[at + 7]);
+  const dec = new TextDecoder();
+  // meta sits in moov (iPhone, Ray-Ban Meta) or in moov/udta (ffmpeg and others)
+  const findChild = (from, to, want) => {
+    for (let pos = from; pos + 8 <= to;) {
+      const size = dv.getUint32(pos);
+      if (size < 8) break;
+      if (type(pos) === want) return { pos, size };
+      pos += size;
+    }
+    return null;
+  };
+  const moovBody = moov.big ? 16 : 8;
+  let meta = findChild(moovBody, m.length, "meta");
+  if (!meta) {
+    const udta = findChild(moovBody, m.length, "udta");
+    if (udta) meta = findChild(udta.pos + 8, udta.pos + udta.size, "meta");
+  }
+  if (!meta) return [];
+  // QuickTime's meta has no version field; ISO's does (4 extra bytes)
+  let p = meta.pos + 8;
+  if (type(p) !== "hdlr") p += 4;
+  const end = meta.pos + meta.size;
+  let keys = [];
+  const items = [];
+  while (p + 8 <= end) {
+    const size = dv.getUint32(p), t = type(p);
+    if (size < 8) break;
+    if (t === "keys") {
+      const count = dv.getUint32(p + 12);
+      let q = p + 16;
+      keys = [];
+      for (let i = 0; i < count && q + 8 <= p + size; i++) {
+        const ks = dv.getUint32(q);
+        keys.push(dec.decode(m.subarray(q + 8, q + ks)));
+        q += ks;
+      }
+    } else if (t === "ilst") {
+      let q = p + 8;
+      while (q + 8 <= p + size) {
+        const is = dv.getUint32(q), index = dv.getUint32(q + 4);
+        if (is < 8) break;
+        // first "data" atom of the item
+        if (q + 16 <= q + is && type(q + 8) === "data") {
+          const ds = dv.getUint32(q + 8);
+          items.push({ index, data: m.slice(q + 16, q + 8 + ds) });
+        }
+        q += is;
+      }
+    }
+    p += size;
+  }
+  return items.filter((it) => keys[it.index - 1]).map((it) => ({ key: keys[it.index - 1], data: it.data }));
+}
+
+/** Text value of a metadata item (type 1 = UTF-8), or "". */
+const metaText = (item) => (item && new DataView(item.data.buffer, item.data.byteOffset).getUint32(0) === 1 ? new TextDecoder().decode(item.data.subarray(8)) : "");
+
+/**
+ * Builds the metadata box for an export and where to put it. Two jobs:
+ *  - keep the source camera's tags (Ray-Ban Meta, iPhone model, date, place),
+ *    so an edited clip is still recognised, e.g. "Made with Ray-Ban Meta";
+ *  - mark it for real-time playback: iPhone Photos and QuickTime play any
+ *    video of 85 fps or more as slow motion unless
+ *    com.apple.quicktime.full-frame-rate-playback-intent = 1.
+ * Written as the iPhone writes it: a QuickTime "mdta" meta box appended as the
+ * last child of moov (which ends the file, as the export doesn't use fast
+ * start). Returns the new moov size field and where it goes, plus the box, or
+ * null if the layout isn't as expected.
+ */
+async function metadataPatch(blob, sourceMeta = []) {
+  const moov = (await topBoxes(blob)).find((b) => b.type === "moov");
   if (!moov || moov.pos + moov.size !== blob.size) return null;
 
   const enc = new TextEncoder();
@@ -1786,12 +2007,16 @@ async function fullFrameRatePatch(blob) {
     return out;
   };
   const u32 = (n) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n); return b; };
-  const key = enc.encode("com.apple.quicktime.full-frame-rate-playback-intent");
+  // the intent value: type 21 (big-endian signed integer), locale 0, 8-byte value 1
+  const intent = new Uint8Array([...u32(21), ...u32(0), ...u32(0), ...u32(1)]);
+  const entries = [...sourceMeta.filter((e) => e.key !== INTENT_KEY), { key: INTENT_KEY, data: intent }];
   const meta = box("meta",
     box("hdlr", u32(0), u32(0), enc.encode("mdta"), new Uint8Array(14)),
-    box("keys", u32(0), u32(1), box("mdta", key)),
-    // item 1: a data atom of type 21 (big-endian signed integer), 8-byte value 1
-    box("ilst", (() => { const item = box("data", u32(21), u32(0), u32(0), u32(1)); return [...u32(8 + item.length), ...u32(1), ...item]; })()));
+    box("keys", u32(0), u32(entries.length), ...entries.map((e) => box("mdta", enc.encode(e.key)))),
+    box("ilst", ...entries.map((e, i) => {
+      const data = box("data", e.data);
+      return [...u32(8 + data.length), ...u32(i + 1), ...data];
+    })));
 
   const sizeField = new Uint8Array(moov.big ? 8 : 4);
   const dv = new DataView(sizeField.buffer);
@@ -1893,7 +2118,9 @@ async function exportVideoExact() {
   // queued 3K/4K frames ran iOS Safari out of memory.)
   const restorePreview = suspendPreview();
   const wakeLock = await keepAwake();
-  const sink = await exportTarget(MB);
+  // the camera's own tags (e.g. Ray-Ban Meta) travel into the export
+  const sourceMeta = await readQuickTimeMeta(state.source.file).catch(() => []);
+  const sink = await exportTarget(MB, sourceMeta);
   trace({ outputOnDisk: sink.onDisk });
   const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: false }), target: sink.target });
   const videoOut = new MB.CanvasSource(c, { codec, bitrate, keyFrameInterval: 2 });

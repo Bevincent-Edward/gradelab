@@ -465,6 +465,71 @@ select {
 .text-edit textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--noir); }
 .text-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
+/* the selected text on the photo: a dashed frame with a remove corner */
+.text-frame {
+  position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
+  border: 1.5px dashed rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+}
+.tf-del {
+  position: absolute; top: -14px; left: -14px; width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer; pointer-events: auto;
+  background: var(--paper); color: var(--noir); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+.tf-del svg { width: 15px; height: 15px; stroke-width: 2.4; }
+
+/* the on-photo text editor (like a phone editing app) */
+.text-editor {
+  position: fixed; z-index: 60; left: 0; right: 0; top: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+  background: rgba(18, 20, 14, .82); color: var(--cream);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8);
+  animation: sheet-in .3s var(--ease);
+}
+@keyframes sheet-in { from { transform: translateY(-14px); opacity: 0; } }
+.te-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.te-link { border: 0; background: none; color: var(--cream); font: 600 15px var(--ui); padding: 8px 4px; cursor: pointer; opacity: .85; }
+.btn.primary.te-done { color: var(--noir); background: linear-gradient(180deg, #fffefa, var(--cream)); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #b9bda6; }
+.text-editor textarea {
+  display: block; width: 100%; min-height: 96px; max-height: 32vh; resize: none; border: 0; outline: none;
+  background: rgba(255, 255, 255, .06); border-radius: 16px; padding: 12px 14px;
+  font-size: 28px; line-height: 1.15; text-align: center; color: #fff; caret-color: var(--pop);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .35);
+}
+.te-tools { display: grid; gap: 10px; margin-top: 10px; }
+.te-styles, .te-colors { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
+.te-styles::-webkit-scrollbar, .te-colors::-webkit-scrollbar { display: none; }
+.te-style {
+  flex: none; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap;
+  font: 600 13px var(--ui); color: var(--cream); background: rgba(255, 255, 255, .1);
+}
+.te-style[aria-checked="true"] { background: var(--cream); color: var(--noir); }
+.te-color {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 0 0 2px rgba(255, 255, 255, .15);
+  transition: transform .2s var(--spring), box-shadow .2s;
+}
+.te-color[aria-checked="true"] { transform: scale(1.12); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 0 0 2px var(--noir), 0 0 0 4px #fff; }
+.te-row { display: flex; gap: 8px; align-items: center; }
+.te-row select { flex: 1; min-width: 0; background: rgba(255, 255, 255, .1); color: var(--cream); box-shadow: none; }
+.te-row select option { color: #000; }
+.te-row .chip { background: rgba(255, 255, 255, .1); color: var(--cream); box-shadow: none; }
+body.editing-text .viewmode, body.editing-text .fs-btn { display: none; }
+@media (min-width: 861px) {
+  .text-editor { max-width: 560px; margin: 0 auto; border-radius: 0 0 24px 24px; }
+}
+
+/* full screen: a clear way back */
+.fs-back {
+  position: absolute; z-index: 45; display: inline-flex; align-items: center; gap: 4px;
+  top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+  padding: 9px 16px 9px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 15px var(--ui); color: var(--noir); background: rgba(255, 252, 244, .92);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .6);
+}
+.fs-back svg { width: 20px; height: 20px; stroke-width: 2.3; }
+body.fullview .fs-close { z-index: 45; }
+
 /* ------------------------------------------------------------ progress + dialogs */
 .progress {
   position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;

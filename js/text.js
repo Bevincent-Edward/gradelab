@@ -20,6 +20,11 @@ const FONT_FILES = [
   ["BG Kaushan", "fonts/KaushanScript-Regular.woff2", {}],
   ["BG Italianno", "fonts/Italianno-Regular.woff2", {}],
   ["BG Mono", "fonts/DejaVuSansMono.woff2", {}],
+  ["BG Inter", "fonts/InterBlack.woff2", {}],
+  ["BG Bebas", "fonts/BebasNeue-Regular.woff2", {}],
+  ["BG Unbounded", "fonts/UnboundedBlack.woff2", {}],
+  ["BG Baskerville", "fonts/BaskervvilleBold.woff2", {}],
+  ["BG Bodoni", "fonts/BodoniModaDisplay.woff2", {}],
 ];
 
 // sizes: per line, as a fraction of the frame's shorter side (the last entry
@@ -42,8 +47,32 @@ export const TEXT_STYLES = [
     family: "BG Mono", sizes: [0.028], lh: 2.05, align: "center", track: 0.09, box: "line", boxColor: "rgba(0,0,0,0.55)", y: 0.86, plain: true },
   { id: "quote", name: "Movie quote", ref: "Movie subtitles", sample: '- "Where to now?"\n- "I have no idea."',
     family: "BG Mono", sizes: [0.027], lh: 1.4, align: "center", track: 0.12, box: "block", boxColor: "rgba(0,0,0,0.45)", y: 0.85, plain: true },
+  // "5 fonts that make night clips feel cinematic": warm cream titles with
+  // tight, overlapping lines. Inter Black and Bebas Neue are the reel's own
+  // fonts; Baskervville is an open Baskerville; Akira Expanded and Portia are
+  // personal-use/commercial, so Unbounded Black (widened) and Bodoni Moda
+  // (condensed) stand in.
+  { id: "inter", name: "Inter Black", ref: "Inter Black", sample: "Cinematic\nFont",
+    family: "BG Inter", sizes: [0.15], lh: 0.84, align: "center", color: "#f3e9d2", night: true },
+  { id: "bebas", name: "Bebas", ref: "Bebas Neue", sample: "CINEMATIC\nFONT",
+    family: "BG Bebas", sizes: [0.2], lh: 0.8, align: "center", color: "#f3e9d2", night: true },
+  { id: "akira", name: "Akira", ref: "Akira Expanded Bold", sample: "CINEMATIC\nFONT",
+    family: "BG Unbounded", sizes: [0.13], scaleX: 1.1, lh: 0.74, align: "center", color: "#f3e9d2", night: true },
+  { id: "baskerville", name: "Baskerville", ref: "Baskerville SemiBold", sample: "Cinematic\nFont",
+    family: "BG Baskerville", sizes: [0.225], lh: 0.78, align: "center", color: "#f3e9d2", night: true },
+  { id: "portia", name: "Portia", ref: "Portia", sample: "CINEMATIC\nFONT",
+    family: "BG Bodoni", sizes: [0.275], scaleX: 0.3, lh: 0.74, align: "center", color: "#f3e9d2", night: true, embolden: 0.01 },
 ];
 export const styleById = (id) => TEXT_STYLES.find((s) => s.id === id) ?? TEXT_STYLES[0];
+
+// Text colours: classic film whites first, then aesthetic tones and pastels.
+export const TEXT_COLORS = [
+  ["#ffffff", "White"], ["#fff4e0", "Warm white"], ["#f3e9d2", "Cream"], ["#ffe45c", "Subtitle yellow"], ["#16180f", "Ink"],
+  ["#f2c14e", "Film gold"], ["#e3b448", "Mustard"], ["#d98b6a", "Terracotta"], ["#c96f53", "Rust"], ["#d8a7a7", "Dusty rose"],
+  ["#7a2e3a", "Burgundy"], ["#a8c25e", "Matcha"], ["#b7c9a8", "Sage"], ["#2f6f73", "Deep teal"], ["#3e4a6b", "Midnight"],
+  ["#f8c8dc", "Blush"], ["#ffd8b1", "Peach"], ["#fff1a8", "Butter"], ["#bdf0d6", "Mint"], ["#bfe3ff", "Sky"],
+  ["#d9c8ff", "Lavender"], ["#f4c7f0", "Lilac"], ["#c8e6c9", "Pistachio"], ["#ffcfc4", "Coral"],
+];
 
 let fontsReady = null;
 export function loadTextFonts() {
@@ -79,8 +108,8 @@ function fillTracked(ctx, text, x, y, px, track, stroke) {
 
 /**
  * Draws text layers onto ctx (a W×H canvas) and returns each layer's box in
- * normalised 0..1 coordinates, for dragging on the stage.
- * layer: { style, text, x, y, scale, font?, color? }
+ * output pixels (unrotated, with centre and angle), for editing on the stage.
+ * layer: { style, text, x, y, scale, rot?, font?, color? }
  */
 export function drawTextLayers(ctx, W, H, layers) {
   ctx.clearRect(0, 0, W, H);
@@ -119,6 +148,12 @@ export function drawTextLayers(ctx, W, H, layers) {
 
     ctx.save();
     ctx.textBaseline = "alphabetic";
+    if (layer.rot) {
+      // rotate the whole block about its centre
+      ctx.translate(cx, cy);
+      ctx.rotate(layer.rot);
+      ctx.translate(-cx, -cy);
+    }
     // subtitle boxes
     if (st.box) {
       ctx.fillStyle = st.boxColor;
@@ -151,8 +186,9 @@ export function drawTextLayers(ctx, W, H, layers) {
       ctx.restore();
     });
     ctx.restore();
+    // box in output pixels, before rotation, with its centre and angle
     const pad = S * 0.02;
-    boxes.push({ x0: (ox - pad) / W, y0: (oy + top - pad) / H, x1: (ox + blockW + pad) / W, y1: (oy + bottom + pad) / H });
+    boxes.push({ x0: ox - pad, y0: oy + top - pad, x1: ox + blockW + pad, y1: oy + bottom + pad, cx, cy, rot: layer.rot || 0, W, H });
   }
   return boxes;
 }
