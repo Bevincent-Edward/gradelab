@@ -1,10 +1,11 @@
-/* BevGradz — "Sakura × Matcha".
-   Two themes blended: Sakura Dawn (21st.dev, @serafimcloud) gives the blush
-   paper, cocoa text and sakura-pink hero action; Matcha (Astryx) gives the
-   stone-ground cream, deep matcha ink and sage borders. Titles are set in
-   Cormorant Garamond with small wide-tracked capitals, like film credits. The photo itself always sits on near-black matcha ink, so a
-   grade is still judged against a neutral surround. Buttons follow 21st.dev's
-   richer patterns (3D press, shimmer sweep, soft glow), rebuilt in plain CSS. */
+/* BevGradz — "Matcha Noir".
+   Matcha (Astryx) gives the stone-ground cream, deep matcha ink and sage
+   borders; ink-black (with a faint matcha undertone) is the accent for the
+   hero actions, selections and slider thumbs, with sage halos instead of
+   glows. Titles are set in Cormorant Garamond with small wide-tracked
+   capitals, like film credits. The photo itself always sits on near-black
+   ink, so a grade is still judged against a neutral surround. Buttons follow
+   21st.dev's richer patterns (3D press, shimmer sweep), rebuilt in plain CSS. */
 [hidden] { display: none !important; }
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 :root {
@@ -17,18 +18,16 @@
   --sage-soft: #dfe8cc;      /* Matcha "Classic" tag */
   --line: #dce3ce;           /* Matcha border */
   --line-2: #c9d1b5;         /* Matcha border, emphasised */
-  /* sakura */
-  --paper: #fff9f6;          /* Sakura background */
+  /* noir */
+  --paper: #fbfaf2;          /* warm off-white cards */
   --card: #ffffff;
-  --sakura: #ff7ea5;         /* Sakura primary */
-  --sakura-deep: #e9668f;
-  --petal: #ffdbe4;          /* Sakura accent */
-  --cocoa: #5c4b43;          /* Sakura foreground */
-  --muted: #8a8572;          /* between Sakura muted #A18E84 and Matcha #707e46 */
+  --noir: #16180f;           /* ink-black accent, matcha undertone */
+  --halo: #dfe8cc;           /* sage halo around selections */
+  --pop: #a8c25e;            /* bright matcha for small highlight dots */
+  --muted: #7f8670;
   /* the photo surround: Matcha's dark body, near-neutral */
   --ink: #12140e;
   --text: var(--matcha);
-  --blend: linear-gradient(115deg, var(--sakura) 0%, #ffb3c7 45%, #a8bf6a 100%);
   --display: "Cormorant Garamond", "Cormorant", Georgia, serif;  /* film-title serif */
   --head: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ui: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -54,9 +53,9 @@ body {
 h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; letter-spacing: -0.015em; color: var(--matcha); }
 h2 { font-size: 15px; }
 h3 { font-size: 22px; margin-bottom: 10px; }
-:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--noir); outline-offset: 2px; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-::selection { background: var(--petal); }
+::selection { background: var(--halo); }
 
 /* ------------------------------------------------------------ top bar */
 .topbar {
@@ -69,7 +68,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
   font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1; color: var(--matcha);
   text-transform: uppercase; letter-spacing: .24em;
 }
-.brand span { background: linear-gradient(100deg, var(--sakura-deep), var(--sakura) 50%, #7a9a3a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand { color: var(--noir); }
+.brand span { color: var(--matcha-2); }
 .actions { display: flex; gap: 8px; align-items: center; }
 
 /* ------------------------------------------------------------ buttons
@@ -92,16 +92,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
   box-shadow: inset 0 0 0 1px var(--line-2), 0 2px 0 var(--line-2), var(--sh-low);
 }
 .btn.ghost:active:not(:disabled) { box-shadow: inset 0 0 0 1px var(--line-2), 0 0 0 var(--line-2); }
-/* Hero action in Sakura: shimmer sweep + petal glow */
+/* Hero action in ink-black: a shimmer sweeps across it */
 .btn.primary {
-  color: #fff; text-shadow: 0 1px 0 rgba(160, 40, 80, .25);
-  background: linear-gradient(180deg, #ff97b7, var(--sakura) 55%, #f8729b);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 #d4567e, 0 8px 22px -6px rgba(255, 126, 165, .65);
+  color: var(--cream);
+  background: linear-gradient(180deg, #30331f, var(--noir) 60%, #0c0d08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 0 #000, 0 8px 22px -8px rgba(22, 24, 15, .55);
 }
-.btn.primary:active:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 0 #d4567e, 0 4px 12px -6px rgba(255, 126, 165, .6); }
+.btn.primary:active:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 #000, 0 4px 12px -6px rgba(22, 24, 15, .5); }
 .btn.primary:not(:disabled)::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%);
   transform: translateX(-120%); animation: shimmer 3.4s ease-in-out infinite;
 }
 @keyframes shimmer { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
@@ -143,9 +143,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .drop::before {
   content: ""; position: absolute; inset: -20%; pointer-events: none;
   background:
-    radial-gradient(38% 34% at 20% 25%, rgba(255, 126, 165, .13), transparent 70%),
+    radial-gradient(38% 34% at 20% 25%, rgba(90, 107, 42, .12), transparent 70%),
     radial-gradient(40% 36% at 82% 30%, rgba(168, 191, 106, .2), transparent 70%),
-    radial-gradient(50% 40% at 55% 85%, rgba(255, 219, 228, .35), transparent 70%);
+    radial-gradient(50% 40% at 55% 85%, rgba(223, 232, 204, .6), transparent 70%);
   filter: blur(24px); animation: drift 20s ease-in-out infinite alternate;
 }
 /* fine film grain over the haze, never over the photo */
@@ -154,7 +154,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .28 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes drift { to { transform: translate3d(3%, 2%, 0) rotate(6deg) scale(1.06); } }
-.drop.dragging .drop-inner { box-shadow: 0 0 0 3px var(--sakura), var(--sh-high); transform: scale(1.02); }
+.drop.dragging .drop-inner { box-shadow: 0 0 0 3px var(--noir), var(--sh-high); transform: scale(1.02); }
 .drop-inner {
   position: relative; z-index: 1; text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 450px;
   padding: 36px 32px 30px; border-radius: 32px;
@@ -165,7 +165,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 }
 .drop-mark {
   width: 88px; height: 88px; border-radius: 26px; margin-bottom: 2px;
-  box-shadow: 0 14px 34px -10px rgba(255, 126, 165, .55);
+  box-shadow: 0 14px 34px -10px rgba(22, 24, 15, .45);
   animation: float 6s ease-in-out infinite;
 }
 @keyframes float { 50% { transform: translateY(-6px) rotate(-2deg); } }
@@ -176,7 +176,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 /* a credit line above the title, like an opening title card */
 .drop-title::before {
   content: "Colour grading studio"; display: block; margin-bottom: 12px;
-  font: 600 10.5px var(--ui); letter-spacing: .32em; text-transform: uppercase; color: var(--sakura-deep);
+  font: 600 10.5px var(--ui); letter-spacing: .32em; text-transform: uppercase; color: var(--matcha-2);
 }
 .drop-title .w { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(6px); animation: word-in .8s var(--ease) forwards; }
 @keyframes word-in { to { opacity: 1; filter: none; transform: none; } }
@@ -212,7 +212,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .split-knob {
   position: absolute; top: 50%; left: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
   background: var(--paper); color: var(--matcha); display: grid; place-items: center;
-  box-shadow: 0 0 0 5px rgba(255, 126, 165, .35), 0 6px 22px #0009;
+  box-shadow: 0 0 0 5px rgba(168, 194, 94, .45), 0 6px 22px #0009;
 }
 .split-knob svg { width: 18px; height: 18px; stroke-width: 2.2; }
 .split-tag, .mode-tag, .peek {
@@ -221,18 +221,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 }
 .split-tag { top: 14px; }
 .split-tag.before { right: 12px; }
-.split-tag.after { left: 12px; background: var(--petal); }
+.split-tag.after { left: 12px; background: var(--noir); color: var(--cream); }
 .mode-tag, .peek { left: 50%; top: 14px; transform: translateX(-50%); z-index: 2; pointer-events: none; animation: tag-in .3s var(--ease); }
-.peek { background: var(--petal); color: var(--cocoa); }
+.peek { background: var(--noir); color: var(--cream); }
 @keyframes tag-in { from { opacity: 0; transform: translate(-50%, -6px); } }
 
 .viewer-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
 .video-controls { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .video-controls input { flex: 1; min-width: 0; }
 .play {
-  flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; color: #fff; cursor: pointer;
-  background: linear-gradient(180deg, #ff97b7, var(--sakura)); display: grid; place-items: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 #d4567e, 0 6px 16px -6px rgba(255, 126, 165, .7);
+  flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; color: var(--cream); cursor: pointer;
+  background: linear-gradient(180deg, #30331f, var(--noir)); display: grid; place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 0 #000, 0 6px 16px -6px rgba(22, 24, 15, .5);
   transition: transform .15s var(--ease);
 }
 .play:active { transform: translateY(2px); }
@@ -289,12 +289,12 @@ body.fullview .viewmode { bottom: max(16px, calc(env(safe-area-inset-bottom) + 8
     repeating-linear-gradient(90deg, transparent 0 5px, rgba(255, 255, 255, .5) 5px 8px) bottom / 100% 6px no-repeat,
     linear-gradient(135deg, #a8bf6a, #5a6b2a);
 }
-.roll-item.active { opacity: 1; border-color: var(--sakura); box-shadow: 0 0 0 3px var(--petal), var(--sh-low); transform: translateY(-1px); }
+.roll-item.active { opacity: 1; border-color: var(--noir); box-shadow: 0 0 0 3px var(--halo), var(--sh-low); transform: translateY(-1px); }
 .roll-add {
   flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; cursor: pointer;
   border: 1.5px dashed var(--line-2); color: var(--matcha-2); background: var(--paper);
 }
-.roll-add:hover { border-color: var(--sakura); color: var(--sakura-deep); }
+.roll-add:hover { border-color: var(--noir); color: var(--noir); }
 .roll-add svg { width: 18px; height: 18px; }
 
 /* ------------------------------------------------------------ looks tray */
@@ -310,7 +310,7 @@ body.fullview .viewmode { bottom: max(16px, calc(env(safe-area-inset-bottom) + 8
 .cat:hover { background: rgba(62, 72, 29, .06); }
 .cat[aria-selected="true"] { color: var(--matcha); background: var(--cream-2); box-shadow: inset 0 0 0 1px var(--line-2); }
 .cat[aria-selected="true"]::after {
-  content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sakura);
+  content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--pop);
 }
 .strip-head .hint { white-space: nowrap; margin: 0; }
 .presets { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 6px; scroll-snap-type: x proximity; scrollbar-width: none; }
@@ -332,11 +332,11 @@ body.fullview .viewmode { bottom: max(16px, calc(env(safe-area-inset-bottom) + 8
 }
 .preset.active { color: var(--matcha); }
 .preset.active canvas {
-  border-color: var(--sakura);
-  box-shadow: 0 0 0 4px var(--petal), 0 10px 22px -10px rgba(255, 126, 165, .8);
+  border-color: var(--noir);
+  box-shadow: 0 0 0 4px var(--halo), 0 10px 22px -10px rgba(22, 24, 15, .55);
   animation: ring-in .45s var(--spring);
 }
-.preset.active span::before { content: "♥ "; color: var(--sakura); }
+.preset.active span { font-weight: 700; }
 @keyframes ring-in { from { transform: scale(.92); } to { transform: none; } }
 @media (hover: hover) {
   .presets:hover .preset:not(:hover):not(.active) { opacity: .6; }
@@ -370,7 +370,7 @@ details.group > summary::after {
   background: var(--sage-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233e481d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") center / 14px no-repeat;
   transition: transform .3s var(--spring), background-color .2s;
 }
-details.group[open] > summary::after { transform: rotate(180deg); background-color: var(--petal); }
+details.group[open] > summary::after { transform: rotate(180deg); background-color: var(--halo); }
 details.group[open] > summary { margin-bottom: 8px; }
 details.group[open] > :not(summary) { animation: reveal .35s var(--ease); }
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
@@ -382,7 +382,7 @@ details.group[open] > :not(summary) { animation: reveal .35s var(--ease); }
 .swatch { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002, 0 0 0 2px var(--card); }
 
 /* Sliders: a sage track that fills in matcha from zero (from the centre for
-   two-way controls), with a white thumb wearing a sakura ring. */
+   two-way controls), with a white thumb wearing an ink-black ring. */
 input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; margin: 0; cursor: pointer;
   --lo: 0%; --hi: 0%;
@@ -392,13 +392,13 @@ input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius:
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: var(--track, var(--fill)); }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; margin-top: -7px;
-  background: #fff; border: 2px solid var(--sakura);
+  background: #fff; border: 2px solid var(--noir);
   box-shadow: 0 2px 6px rgba(62, 72, 29, .3);
   transition: box-shadow .2s, transform .2s var(--spring);
 }
-input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--sakura); box-shadow: 0 2px 6px rgba(62, 72, 29, .3); }
-input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(255, 126, 165, .18), 0 2px 6px rgba(62, 72, 29, .3); }
-input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 0 0 7px rgba(255, 126, 165, .22), 0 2px 6px rgba(62, 72, 29, .3); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--noir); box-shadow: 0 2px 6px rgba(62, 72, 29, .3); }
+input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(168, 194, 94, .35), 0 2px 6px rgba(62, 72, 29, .3); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 0 0 7px rgba(168, 194, 94, .45), 0 2px 6px rgba(62, 72, 29, .3); }
 
 .bands { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; }
 .band {
@@ -431,7 +431,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); box-s
   transition: box-shadow .2s, transform .2s var(--spring);
 }
 .palette:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--line-2), var(--sh-high); }
-.palette.active { box-shadow: inset 0 0 0 2px var(--sakura), 0 0 0 3px var(--petal); }
+.palette.active { box-shadow: inset 0 0 0 2px var(--noir), 0 0 0 3px var(--halo); }
 .palette .dots { display: flex; }
 .palette .dots i { width: 16px; height: 16px; border-radius: 50%; margin-right: -5px; box-shadow: 0 0 0 2px var(--card); }
 select {
@@ -452,12 +452,12 @@ select {
 }
 .progress-ring {
   width: 46px; height: 46px; border-radius: 50%; animation: spin 1.1s linear infinite;
-  background: conic-gradient(var(--sakura), #ffb3c7, #a8bf6a, var(--matcha-2), var(--sakura));
+  background: conic-gradient(var(--noir), var(--matcha-2), var(--pop), var(--halo), var(--noir));
   -webkit-mask: radial-gradient(circle, transparent 17px, #000 18px); mask: radial-gradient(circle, transparent 17px, #000 18px);
 }
 @keyframes spin { to { transform: rotate(1turn); } }
 .bar { width: 100%; height: 8px; background: var(--cream-2); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-.bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #a8bf6a, var(--sakura)); border-radius: 8px; transition: width .2s; }
+.bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--matcha-2), var(--noir)); border-radius: 8px; transition: width .2s; }
 
 dialog {
   background: var(--paper); color: var(--matcha);
@@ -472,8 +472,8 @@ dialog h3 { font-family: var(--display); font-weight: 600; font-size: 30px; line
   display: flex; gap: 12px; align-items: center; margin: 8px 0; padding: 12px 14px; border-radius: var(--r-m);
   background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow .2s, background-color .2s;
 }
-.radio:has(input:checked) { background: #fff3f6; box-shadow: inset 0 0 0 2px var(--sakura); }
-.radio input { accent-color: var(--sakura); width: 18px; height: 18px; margin: 0; }
+.radio:has(input:checked) { background: #f1f5e6; box-shadow: inset 0 0 0 2px var(--noir); }
+.radio input { accent-color: var(--noir); width: 18px; height: 18px; margin: 0; }
 .hint { color: var(--muted); font-size: 13px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
@@ -485,11 +485,11 @@ dialog h3 { font-family: var(--display); font-weight: 600; font-size: 30px; line
   border: 2px dashed var(--line-2); color: var(--matcha-2); padding: 0; background: var(--paper);
   transition: border-color .2s, color .2s;
 }
-.import-tile:hover .import-plus { border-color: var(--sakura); color: var(--sakura-deep); }
+.import-tile:hover .import-plus { border-color: var(--noir); color: var(--noir); }
 .import-tile .import-plus svg { width: 26px; height: 26px; }
 .import-tile > span:last-child { display: block; font: 600 13px var(--ui); padding: 6px 4px 0; text-align: left; }
 .about h4 { font: 700 14px var(--ui); margin: 16px 0 6px; }
-.about-verse { font: italic 500 20px/1.35 var(--display); margin: 0 0 10px; color: var(--sakura-deep); }
+.about-verse { font: italic 500 20px/1.35 var(--display); margin: 0 0 10px; color: var(--matcha-2); }
 .credits { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; display: grid; gap: 6px; }
 .credits strong { color: var(--matcha); font-weight: 600; }
 .about code { font: 12px var(--mono); }
@@ -500,8 +500,8 @@ dialog h3 { font-family: var(--display); font-weight: 600; font-size: 30px; line
 
 .clip-info { font: 500 12.5px var(--mono); color: var(--matcha); margin: 4px 0 10px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .convert-tip {
-  font-size: 13px; line-height: 1.5; color: var(--cocoa); background: #fff3f6; border-radius: var(--r-m);
-  padding: 11px 13px; margin: 0 0 12px; box-shadow: inset 0 0 0 1px #ffd0dc;
+  font-size: 13px; line-height: 1.5; color: var(--matcha); background: #f1f5e6; border-radius: var(--r-m);
+  padding: 11px 13px; margin: 0 0 12px; box-shadow: inset 0 0 0 1px #d3dfbb;
 }
 .convert-tip em { font-style: normal; font-weight: 700; }
 .mtabs, .mobile-only { display: none; }
@@ -587,9 +587,9 @@ dialog h3 { font-family: var(--display); font-weight: 600; font-size: 30px; line
     color: var(--cream); background: linear-gradient(180deg, #4d5926, var(--matcha));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 12px -4px rgba(62, 72, 29, .6);
   }
-  .mtabs button[aria-selected="true"] svg { stroke: #ffb3c7; transform: translateY(-1px) scale(1.06); }
+  .mtabs button[aria-selected="true"] svg { stroke: #d4e6a0; transform: translateY(-1px) scale(1.06); }
   .mtabs button[aria-selected="true"]::before {
-    content: ""; position: absolute; top: 6px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--sakura);
+    content: ""; position: absolute; top: 6px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--pop);
     box-shadow: 0 0 0 2px var(--matcha);
   }
 

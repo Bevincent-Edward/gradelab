@@ -981,8 +981,8 @@ window.addEventListener("keyup", (e) => { if (e.key === "\\") hold(false); });
 
 // ---------------------------------------------------------------- your picks
 // A web page can't tell the phone's photo picker where to open (it always
-// starts at the top), so everything picked this session stays one tap away
-// here, and the picker accepts several photos at once.
+// starts at the top), so everything opened this session stays one tap away
+// here: going back to an earlier photo never needs the gallery again.
 const roll = []; // { key, file, el }
 const fileKey = (f) => `${f.name}|${f.size}|${f.lastModified}`;
 
