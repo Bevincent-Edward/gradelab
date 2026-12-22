@@ -1052,5 +1052,610 @@ export const PRO_LOOKS = [
    "skinProtect": 30
   },
   "fitQuality": "ΔE 0.285 → 0.021"
+ },
+ {
+  "id": "ig-cleansnow",
+  "cat": "Insta Edits",
+  "name": "Clean Snow",
+  "note": "Grey snow turned bright white with crisp blue shadows",
+  "p": {
+   "shadows": -55,
+   "whites": 29,
+   "blacks": -16,
+   "temperature": -20,
+   "tint": -36,
+   "vibrance": 23,
+   "saturation": 24,
+   "density": 11,
+   "calRedSat": -32,
+   "calGreenHue": 50,
+   "calGreenSat": 11,
+   "calBlueHue": -15,
+   "calBlueSat": 9,
+   "shadowHue": 202,
+   "shadowAmt": 32,
+   "midHue": 225,
+   "midAmt": 28,
+   "highHue": 270,
+   "highAmt": 20,
+   "mixer": {
+    "green": {
+     "hue": -4,
+     "sat": -10,
+     "lum": 0
+    },
+    "aqua": {
+     "hue": 0,
+     "sat": -3,
+     "lum": -9
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.009
+     ],
+     [
+      0.25,
+      0.121
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.784
+     ],
+     [
+      1,
+      0.956
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.011
+     ],
+     [
+      0.25,
+      0.282
+     ],
+     [
+      0.5,
+      0.43
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      1,
+      0.926
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.005
+     ],
+     [
+      0.25,
+      0.271
+     ],
+     [
+      0.5,
+      0.478
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      1,
+      0.998
+     ]
+    ]
+   },
+   "clarity": 8,
+   "skinProtect": 50
+  },
+  "fitQuality": "ΔE 0.033 → 0.019"
+ },
+ {
+  "id": "ig-winterdusk",
+  "cat": "Insta Edits",
+  "name": "Winter Dusk",
+  "note": "Pink-violet winter sky over cold lilac ice",
+  "p": {
+   "exposure": -0.3,
+   "contrast": 20,
+   "shadows": -27,
+   "whites": 45,
+   "blacks": -12,
+   "temperature": 10,
+   "tint": 24,
+   "vibrance": 12,
+   "saturation": 20,
+   "calRedHue": 5,
+   "calRedSat": -9,
+   "calGreenSat": 11,
+   "calBlueHue": 6,
+   "calBlueSat": 20,
+   "shadowHue": 37,
+   "shadowAmt": 21,
+   "midHue": 6,
+   "midAmt": 24,
+   "highHue": 0,
+   "highAmt": 20,
+   "mixer": {
+    "red": {
+     "hue": 7,
+     "sat": 8,
+     "lum": -9
+    },
+    "orange": {
+     "hue": 0,
+     "sat": 7,
+     "lum": -14
+    },
+    "yellow": {
+     "hue": 0,
+     "sat": -4,
+     "lum": 1
+    },
+    "blue": {
+     "hue": 9,
+     "sat": 17,
+     "lum": -1
+    },
+    "purple": {
+     "hue": 1,
+     "sat": 3,
+     "lum": -26
+    },
+    "magenta": {
+     "hue": 0,
+     "sat": -14,
+     "lum": -2
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.229
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      1,
+      0.994
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.242
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.757
+     ],
+     [
+      1,
+      0.939
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.233
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.75,
+      0.757
+     ],
+     [
+      1,
+      0.991
+     ]
+    ]
+   },
+   "glow": 8,
+   "skinProtect": 45
+  },
+  "fitQuality": "ΔE 0.051 → 0.016"
+ },
+ {
+  "id": "ig-cozychristmas",
+  "cat": "Insta Edits",
+  "name": "Cozy Christmas",
+  "note": "Dim amber candlelight, glowing fairy lights, deep warm shadows",
+  "p": {
+   "exposure": -0.25,
+   "contrast": 3,
+   "highlights": -12,
+   "shadows": -16,
+   "whites": -3,
+   "blacks": -50,
+   "temperature": 100,
+   "tint": -58,
+   "vibrance": -10,
+   "calRedHue": 43,
+   "calRedSat": 25,
+   "calGreenHue": -25,
+   "calGreenSat": 81,
+   "calBlueSat": 43,
+   "shadowHue": 24,
+   "shadowAmt": 10,
+   "midHue": 9,
+   "midAmt": 31,
+   "highHue": 315,
+   "highAmt": 14,
+   "mixer": {
+    "red": {
+     "hue": -3,
+     "sat": -10,
+     "lum": -27
+    },
+    "orange": {
+     "hue": -19,
+     "sat": -5,
+     "lum": -20
+    },
+    "yellow": {
+     "hue": -42,
+     "sat": 32,
+     "lum": 100
+    },
+    "green": {
+     "hue": 0,
+     "sat": 0,
+     "lum": 12
+    },
+    "aqua": {
+     "hue": 0,
+     "sat": 3,
+     "lum": -5
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.374
+     ],
+     [
+      0.5,
+      0.572
+     ],
+     [
+      0.75,
+      0.761
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.268
+     ],
+     [
+      0.5,
+      0.436
+     ],
+     [
+      0.75,
+      0.756
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.199
+     ],
+     [
+      0.5,
+      0.499
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 32,
+   "halation": 14,
+   "vignette": 20,
+   "skinProtect": 40
+  },
+  "fitQuality": "ΔE 0.099 → 0.071"
+ },
+ {
+  "id": "ig-7ammist",
+  "cat": "Insta Edits",
+  "name": "7 AM Mist",
+  "note": "Early-morning autumn haze, copper leaves and soft sun shafts",
+  "p": {
+   "exposure": 0.3,
+   "contrast": -12,
+   "highlights": -28,
+   "shadows": 17,
+   "whites": 3,
+   "blacks": 14,
+   "temperature": 24,
+   "tint": 8,
+   "vibrance": 10,
+   "saturation": 42,
+   "calRedHue": -3,
+   "calRedSat": 8,
+   "calGreenHue": 22,
+   "calBlueHue": -11,
+   "shadowHue": 32,
+   "shadowAmt": 34,
+   "midHue": 29,
+   "midAmt": 29,
+   "highHue": 16,
+   "highAmt": 16,
+   "mixer": {
+    "red": {
+     "hue": 15,
+     "sat": 18,
+     "lum": -2
+    },
+    "orange": {
+     "hue": -7,
+     "sat": 0,
+     "lum": 9
+    },
+    "yellow": {
+     "hue": -9,
+     "sat": -11,
+     "lum": 6
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.083
+     ],
+     [
+      0.25,
+      0.349
+     ],
+     [
+      0.5,
+      0.479
+     ],
+     [
+      0.75,
+      0.666
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.126
+     ],
+     [
+      0.25,
+      0.28
+     ],
+     [
+      0.5,
+      0.454
+     ],
+     [
+      0.75,
+      0.746
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.064
+     ],
+     [
+      0.25,
+      0.245
+     ],
+     [
+      0.5,
+      0.487
+     ],
+     [
+      0.75,
+      0.754
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "dehaze": -12,
+   "rays": 45,
+   "glow": 12,
+   "skinProtect": 45
+  },
+  "fitQuality": "ΔE 0.144 → 0.104"
+ },
+ {
+  "id": "ig-cinenight",
+  "cat": "Insta Edits",
+  "name": "Cine Night",
+  "note": "Day-for-night: teal dusk, deep shadows, warm glowing lamps",
+  "p": {
+   "exposure": -0.18,
+   "contrast": 20,
+   "highlights": -43,
+   "shadows": -25,
+   "whites": -55,
+   "blacks": 15,
+   "temperature": 22,
+   "tint": -13,
+   "vibrance": -5,
+   "density": 2,
+   "calRedHue": 3,
+   "calRedSat": 15,
+   "calGreenHue": -13,
+   "calBlueHue": -3,
+   "shadowHue": 288,
+   "shadowAmt": 14,
+   "midHue": 132,
+   "midAmt": 10,
+   "highHue": 91,
+   "highAmt": 20,
+   "mixer": {
+    "red": {
+     "hue": 0,
+     "sat": -4,
+     "lum": -17
+    },
+    "orange": {
+     "hue": 8,
+     "sat": 3,
+     "lum": -28
+    },
+    "yellow": {
+     "hue": -3,
+     "sat": 7,
+     "lum": 12
+    }
+   },
+   "curves": {
+    "r": [
+     [
+      0,
+      0.022
+     ],
+     [
+      0.25,
+      0.14
+     ],
+     [
+      0.5,
+      0.53
+     ],
+     [
+      0.75,
+      0.69
+     ],
+     [
+      1,
+      0.999
+     ]
+    ],
+    "g": [
+     [
+      0,
+      0.018
+     ],
+     [
+      0.25,
+      0.187
+     ],
+     [
+      0.5,
+      0.483
+     ],
+     [
+      0.75,
+      0.587
+     ],
+     [
+      1,
+      0.996
+     ]
+    ],
+    "b": [
+     [
+      0,
+      0.006
+     ],
+     [
+      0.25,
+      0.123
+     ],
+     [
+      0.5,
+      0.396
+     ],
+     [
+      0.75,
+      0.727
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "glow": 30,
+   "vignette": 22,
+   "halation": 10,
+   "skinProtect": 30
+  },
+  "fitQuality": "ΔE 0.173 → 0.074"
  }
 ];

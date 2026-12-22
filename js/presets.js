@@ -6,7 +6,7 @@ import { CINEMA_LOOKS } from "./cinemalooks.js";
 // intact. Values are partial overrides of defaultParams(). Hues are OKLCH
 // degrees: red≈25, orange≈58, yellow≈100, green≈140, teal≈200, blue≈255, magenta≈340.
 
-export const CATEGORIES = ["Pro Looks", "Cinema Print", "All", "Trending", "Signature", "Cinematic", "Film Stock", "Aesthetic", "Film", "Moody", "Nature", "Portrait", "B&W"];
+export const CATEGORIES = ["Pro Looks", "Insta Edits", "Cinema Print", "All", "Trending", "Signature", "Cinematic", "Film Stock", "Aesthetic", "Film", "Moody", "Nature", "Portrait", "B&W"];
 
 // Curated colour schemes for palette grading (OKLCH hues).
 export const PALETTES = [
