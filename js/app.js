@@ -845,8 +845,8 @@ $("viewMode").addEventListener("pointerdown", (e) => e.stopPropagation());
 let fullscreenRequested = false;
 function setFullView(on) {
   document.body.classList.toggle("fullview", on);
-  $("fullClose").hidden = !on;
-  $("fsHint").hidden = !on;
+  if ($("fullClose")) $("fullClose").hidden = !on;
+  if ($("fsHint")) $("fsHint").hidden = !on;
   view.zoom = 1;
   view.panX = view.panY = 0;
   if (on) {
@@ -854,16 +854,17 @@ function setFullView(on) {
     const el = document.documentElement;
     const req = el.requestFullscreen ?? el.webkitRequestFullscreen;
     if (req) { fullscreenRequested = true; Promise.resolve(req.call(el)).catch(() => (fullscreenRequested = false)); }
-    setTimeout(() => ($("fsHint").hidden = true), 2600);
+    setTimeout(() => { if ($("fsHint")) $("fsHint").hidden = true; }, 2600);
   } else if (fullscreenRequested) {
     fullscreenRequested = false;
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
   }
   requestDraw();
 }
-for (const id of ["fullView", "fullClose"]) $(id).addEventListener("pointerdown", (e) => e.stopPropagation());
-$("fullView").addEventListener("click", () => setFullView(true));
-$("fullClose").addEventListener("click", () => setFullView(false));
+// Optional chaining: an older cached page without these buttons must still work.
+for (const id of ["fullView", "fullClose"]) $(id)?.addEventListener("pointerdown", (e) => e.stopPropagation());
+$("fullView")?.addEventListener("click", () => setFullView(true));
+$("fullClose")?.addEventListener("click", () => setFullView(false));
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement && fullscreenRequested && document.body.classList.contains("fullview")) {
     fullscreenRequested = false;
@@ -1003,12 +1004,12 @@ function addToRoll(files) {
         entry.el.append(img);
       }
       entry.el.addEventListener("click", () => { if (state.source?.file !== file) load(file); });
-      $("rollItems").append(entry.el);
+      $("rollItems")?.append(entry.el);
       roll.push(entry);
     }
     picked.push(entry);
   }
-  $("roll").hidden = roll.length < 2;
+  if ($("roll")) $("roll").hidden = roll.length < 2;
   return picked;
 }
 
@@ -1227,13 +1228,18 @@ function uploadVideoPreview() {
   renderer.setSource(previewCanvas, pw, ph);
 }
 
+// Calls fn on each new video frame; browsers without requestVideoFrameCallback
+// fall back to animation frames, so a missing API can't stop the app starting.
+const onNextFrame = (fn) =>
+  "requestVideoFrameCallback" in HTMLVideoElement.prototype ? video.requestVideoFrameCallback(fn) : requestAnimationFrame(fn);
+
 function onVideoFrame() {
   if (state.source?.kind === "video") {
     uploadVideoPreview();
     draw();
     updateTime();
   }
-  video.requestVideoFrameCallback(onVideoFrame);
+  onNextFrame(onVideoFrame);
 }
 
 let mediabunny;
@@ -1259,7 +1265,7 @@ function showDims() {
   const fps = src.kind !== "video" ? "" : src.fps ? `, ${Math.round(src.fps)} fps` : ", reading frame rate…";
   $("dims").textContent = `${src.width} × ${src.height}${fps}`;
 }
-video.requestVideoFrameCallback(onVideoFrame);
+onNextFrame(onVideoFrame);
 
 const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function updateTime() {
@@ -1818,9 +1824,9 @@ async function exportVideoRealtime() {
     r.render({ ...opts, seed: video.currentTime % 1 });
     track.requestFrame?.();
     $("progressFill").style.width = `${(video.currentTime / video.duration) * 100}%`;
-    video.requestVideoFrameCallback(onFrame);
+    onNextFrame(onFrame);
   };
-  video.requestVideoFrameCallback(onFrame);
+  onNextFrame(onFrame);
   recorder.start(1000);
   await video.play();
   await Promise.race([new Promise((res) => video.addEventListener("ended", res, { once: true })), cancelled]);
