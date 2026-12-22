@@ -2,6 +2,7 @@ import { BANDS, LUT_SIZE, autoCorrect, buildLut, curveTable, defaultParams, hueS
 import { CATEGORIES, PALETTES, PRESETS } from "./presets.js";
 import { Renderer } from "./renderer.js";
 import { FrameInterpolator } from "./interpolate.js";
+import { TEXT_STYLES, drawTextLayers, loadTextFonts, registerUserFont, styleById } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -55,6 +56,8 @@ const state = {
   peek: null, // params of a look being hovered in the filmstrip
   refStats: null,
   exporting: null,
+  texts: [], // { style, text, x, y, scale, font } title cards and subtitles
+  textSel: -1,
 };
 
 // ---------------------------------------------------------------- sliders
@@ -411,37 +414,41 @@ fetch("luts/pack.json").then((r) => r.json()).then((pack) => {
 
 // ---------------------------------------------------------------- your own LUTs (.cube import)
 
-const DB = "bevgradz", STORE = "luts";
+const DB = "bevgradz", STORE = "luts", FONT_STORE = "fonts";
 function openDb() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
+    // v2 adds imported fonts next to imported LUTs
+    const req = indexedDB.open(DB, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      for (const name of [STORE, FONT_STORE]) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
+    };
     req.onsuccess = () => res(req.result);
     req.onerror = () => rej(req.error);
   });
 }
-async function dbAll() {
+async function dbAll(store = STORE) {
   const db = await openDb();
   return new Promise((res, rej) => {
-    const q = db.transaction(STORE).objectStore(STORE).getAll();
+    const q = db.transaction(store).objectStore(store).getAll();
     q.onsuccess = () => res(q.result);
     q.onerror = () => rej(q.error);
   });
 }
-async function dbPut(rec) {
+async function dbPut(rec, store = STORE) {
   const db = await openDb();
   return new Promise((res, rej) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(rec);
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(rec);
     tx.oncomplete = res;
     tx.onerror = () => rej(tx.error);
   });
 }
-async function dbDelete(id) {
+async function dbDelete(id, store = STORE) {
   const db = await openDb();
   return new Promise((res) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).delete(id);
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(id);
     tx.oncomplete = res;
     tx.onerror = res;
   });
@@ -587,6 +594,167 @@ $("letterbox").addEventListener("change", (e) => {
   state.params.letterbox = +e.target.value;
   requestDraw();
 });
+
+// ---------------------------------------------------------------- text: titles and subtitles
+
+const userFonts = []; // { id, name, family } fonts the user imported (kept on this device)
+
+function textHit(e) {
+  if (!textBoxes.length) return -1;
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  for (let i = textBoxes.length - 1; i >= 0; i--) {
+    const b = textBoxes[i];
+    if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i;
+  }
+  return -1;
+}
+
+function selectText(i) {
+  state.textSel = i;
+  syncTextUi();
+}
+
+function syncTextUi() {
+  const t = state.texts[state.textSel];
+  $("textEdit").hidden = !t;
+  document.querySelectorAll(".text-style").forEach((b) => b.classList.toggle("active", !!t && b.dataset.id === t.style));
+  if (!t) return;
+  if (document.activeElement !== $("textInput")) $("textInput").value = t.text;
+  $("textScale").value = Math.round(t.scale * 100);
+  $("textScaleOut").textContent = Math.round(t.scale * 100);
+  paintFill($("textScale"));
+  const st = styleById(t.style);
+  $("textFont").replaceChildren(
+    new Option(`Built-in (${st.ref === st.name ? st.name : st.ref + " look-alike"})`, ""),
+    ...userFonts.map((f) => new Option(f.name, f.family)),
+  );
+  $("textFont").value = t.font ?? "";
+}
+
+function addText(styleId) {
+  const st = styleById(styleId);
+  state.texts.push({ style: st.id, text: st.sample, x: 0.5, y: st.y ?? 0.5, scale: 1, font: null });
+  selectText(state.texts.length - 1);
+  onTextChanged();
+}
+
+// Style gallery: tapping a style restyles the selected text (keeping your
+// words), or adds a new one when nothing is selected.
+for (const st of TEXT_STYLES) {
+  const b = document.createElement("button");
+  b.className = "text-style";
+  b.dataset.id = st.id;
+  b.title = st.ref;
+  const c = document.createElement("canvas");
+  c.width = 320;
+  c.height = 190;
+  const label = document.createElement("span");
+  label.textContent = st.name;
+  b.append(c, label);
+  b.addEventListener("click", () => {
+    const t = state.texts[state.textSel];
+    if (!t) return addText(st.id);
+    const old = styleById(t.style);
+    if (t.text === old.sample) t.text = st.sample;
+    if ((old.y ?? 0.5) !== (st.y ?? 0.5) && t.y === (old.y ?? 0.5)) t.y = st.y ?? 0.5;
+    t.style = st.id;
+    syncTextUi();
+    onTextChanged();
+  });
+  $("textStyles").append(b);
+}
+{
+  const add = document.createElement("button");
+  add.className = "text-style text-add";
+  add.innerHTML = `<span class="text-add-plus" aria-hidden="true">+</span><span>New text</span>`;
+  add.addEventListener("click", () => addText(state.texts[state.textSel]?.style ?? "glou"));
+  $("textStyles").append(add);
+}
+
+function paintStyleTiles() {
+  const scratch = document.createElement("canvas");
+  scratch.width = 320;
+  scratch.height = 190;
+  for (const b of document.querySelectorAll(".text-style[data-id]")) {
+    const st = styleById(b.dataset.id);
+    const ctx = b.querySelector("canvas").getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 320, 190);
+    g.addColorStop(0, "#2b3222");
+    g.addColorStop(1, "#12140e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 320, 190);
+    // previews: the style's own sample, drawn large enough to read on a small tile
+    const sample = st.plain ? st.sample.split("\n").pop() : st.sample;
+    drawTextLayers(scratch.getContext("2d"), 320, 190, [{ style: st.id, text: sample, x: 0.5, y: 0.5, scale: st.plain ? 2.3 : 2.05 }]);
+    ctx.drawImage(scratch, 0, 0);
+  }
+}
+loadTextFonts().then(() => { paintStyleTiles(); onTextChanged(); });
+
+$("textInput").addEventListener("input", (e) => {
+  const t = state.texts[state.textSel];
+  if (!t) return;
+  t.text = e.target.value;
+  onTextChanged();
+});
+$("textScale").addEventListener("input", (e) => {
+  const t = state.texts[state.textSel];
+  if (!t) return;
+  t.scale = +e.target.value / 100;
+  $("textScaleOut").textContent = e.target.value;
+  paintFill(e.target);
+  onTextChanged();
+});
+$("textFont").addEventListener("change", (e) => {
+  const t = state.texts[state.textSel];
+  if (!t) return;
+  t.font = e.target.value || null;
+  onTextChanged();
+});
+$("textCenter").addEventListener("click", () => {
+  const t = state.texts[state.textSel];
+  if (!t) return;
+  t.x = 0.5;
+  t.y = styleById(t.style).y ?? 0.5;
+  onTextChanged();
+});
+$("textDelete").addEventListener("click", () => {
+  if (state.textSel < 0) return;
+  state.texts.splice(state.textSel, 1);
+  selectText(-1);
+  onTextChanged();
+});
+
+// Your own fonts (for example the exact Gloucester MT or Vivaldi): loaded from
+// a file, kept on this device only, offered in the Font list.
+async function addUserFont(rec) {
+  const family = await registerUserFont(rec.id, rec.data);
+  userFonts.push({ id: rec.id, name: rec.name, family });
+  return family;
+}
+$("fontImport").addEventListener("click", () => $("fontFile").click());
+$("fontFile").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  let family = null;
+  for (const file of files) {
+    try {
+      const rec = { id: `font-${Date.now()}-${Math.round(Math.random() * 1e6)}`, name: file.name.replace(/\.(ttf|otf|woff2?)$/i, ""), data: await file.arrayBuffer() };
+      family = await addUserFont(rec);
+      try { await dbPut(rec, FONT_STORE); } catch { /* private browsing: this session only */ }
+    } catch {
+      alert(`${file.name}: this font file couldn't be read.`);
+    }
+  }
+  const t = state.texts[state.textSel];
+  if (family && t) { t.font = family; onTextChanged(); }
+  syncTextUi();
+});
+dbAll(FONT_STORE).then(async (recs) => {
+  for (const rec of recs) { try { await addUserFont(rec); } catch { /* skip a broken file */ } }
+  syncTextUi();
+}).catch(() => { /* IndexedDB unavailable */ });
 
 // ---------------------------------------------------------------- copy a look
 
@@ -759,6 +927,35 @@ function shaderOpts(p = state.params) {
   };
 }
 
+// ---------------------------------------------------------------- text overlay
+
+const overlay = document.createElement("canvas");
+let textVersion = 0; // bumped on every text change
+let textBoxes = []; // normalised boxes of the layers, from the last preview draw
+
+function onTextChanged() {
+  textVersion++;
+  requestDraw();
+}
+
+/** Keeps a renderer's text layer in step with state.texts at a given output size. */
+function syncOverlay(r, w, h, target) {
+  if (!state.texts.length) {
+    if (r.hasText) r.setOverlay(null);
+    r._overlayKey = "";
+    if (target === overlay) textBoxes = [];
+    return;
+  }
+  const key = `${textVersion}:${w}x${h}`;
+  if (r._overlayKey === key) return;
+  target.width = w;
+  target.height = h;
+  const boxes = drawTextLayers(target.getContext("2d"), w, h, state.texts);
+  if (target === overlay) textBoxes = boxes;
+  r.setOverlay(target);
+  r._overlayKey = key;
+}
+
 let lutParams = null; // the params object the uploaded LUT was built from
 
 function draw() {
@@ -770,6 +967,7 @@ function draw() {
     lutDirty = false;
   }
   fitCanvas();
+  syncOverlay(renderer, canvas.width, canvas.height, overlay);
   const showOriginal = state.holdOriginal || state.viewMode === "original";
   const split = showOriginal ? 1.01 : state.viewMode === "split" ? +(canvas.dataset.split ?? 0.5) : -1;
   placeSplitHandle();
@@ -911,7 +1109,9 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
       pinch = { d: Math.hypot(x2 - x1, y2 - y1), zoom: view.zoom, mid: rel((x1 + x2) / 2, (y1 + y2) / 2), pan: [view.panX, view.panY] };
       mode = "pinch";
     } else if (pts.size === 1) {
-      if (state.split && view.zoom === 1) { mode = "split"; setSplitFromEvent(e); }
+      const hit = textHit(e);
+      if (hit >= 0) { mode = "text"; selectText(hit); }
+      else if (state.split && view.zoom === 1) { mode = "split"; setSplitFromEvent(e); }
       else if (view.zoom > 1) mode = "pan";
       else { mode = "hold"; holdTimer = setTimeout(() => hold(true), 160); }
     }
@@ -936,14 +1136,22 @@ const hold = (on) => { state.holdOriginal = on; requestDraw(); };
       view.panY += e.clientY - prev[1];
       requestDraw();
     } else if (mode === "split") setSplitFromEvent(e);
-    else if (mode === "hold" && moved > 12) endHold();
+    else if (mode === "text") {
+      // drag the title / subtitle; positions are fractions of the frame
+      const r = canvas.getBoundingClientRect(), t = state.texts[state.textSel];
+      if (t) {
+        t.x = Math.min(1, Math.max(0, t.x + (e.clientX - prev[0]) / r.width));
+        t.y = Math.min(1, Math.max(0, t.y + (e.clientY - prev[1]) / r.height));
+        onTextChanged();
+      }
+    } else if (mode === "hold" && moved > 12) endHold();
   });
   const up = (e) => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
     endHold();
     if (pts.size === 0) {
-      if (mode !== "pinch" && moved < 10 && e.type === "pointerup") {
+      if (mode !== "pinch" && mode !== "text" && moved < 10 && e.type === "pointerup") {
         const now = performance.now();
         if (now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
           const [cx, cy] = rel(e.clientX, e.clientY);
@@ -1423,6 +1631,7 @@ function exportRenderer(size = exportSize()) {
 function exportPhoto(type) {
   const { c, r } = exportRenderer();
   r.setSource(state.source.bitmap, state.source.width, state.source.height);
+  syncOverlay(r, c.width, c.height, document.createElement("canvas"));
   r.render({ ...shaderOpts(), seed: 0.37 });
   c.toBlob((blob) => {
     r.gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -1665,6 +1874,7 @@ async function exportVideoExact() {
   const { size, codec, bitrate } = await pickEncoding(MB, track.displayWidth, track.displayHeight, outFps);
   trace({ stage: "encoder ready", mode: boost ? `smooth ${boost}` : "original", output: `${size.w}x${size.h}@${Math.round(outFps)}`, codec, mbps: Math.round(bitrate / 1e6) });
   const { c, r } = exportRenderer(size);
+  syncOverlay(r, c.width, c.height, document.createElement("canvas"));
 
   const job = { cancelled: false };
   state.exporting = job;
@@ -1783,6 +1993,7 @@ async function exportVideoRealtime() {
   // Audio graph first, synchronously inside the tap (iOS gesture rule).
   const { rec } = ensureAudioGraph();
   const { c, r } = exportRenderer();
+  syncOverlay(r, c.width, c.height, document.createElement("canvas"));
   const { mime, ext } = pickVideoMime();
   // Exact frame-by-frame capture where supported; otherwise a stream at the
   // clip's own frame rate (never a fixed 30 fps).

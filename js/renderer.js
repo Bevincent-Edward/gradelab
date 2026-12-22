@@ -51,6 +51,8 @@ uniform float uRays;
 uniform vec2 uLightPos; // light source for rays, in source (st) coordinates
 uniform float uLetterbox;
 uniform vec2 uRes;
+uniform sampler2D uText; // titles and subtitles, straight alpha, never graded
+uniform float uHasText;
 
 float hash(vec2 p) {
   p = fract(p * vec2(443.897, 441.423) + uSeed);
@@ -156,11 +158,16 @@ void main() {
     float bar = aspect < uLetterbox ? (1.0 - aspect / uLetterbox) * 0.5 : 0.0;
     if (vUv.y < bar || vUv.y > 1.0 - bar) col = vec3(0.0);
   }
-  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  col = clamp(col, 0.0, 1.0);
+  if (uHasText > 0.5) {
+    vec4 t = texture(uText, st);
+    col = mix(col, t.rgb, t.a);
+  }
+  outColor = vec4(col, 1.0);
 }`;
 
 const MAIN_UNIFORMS = ["uImg", "uLut", "uBlurA", "uBlurB", "uLutSize", "uIntensity", "uVignette", "uGrain", "uSeed",
-  "uSplit", "uHalation", "uClarity", "uDehaze", "uGlow", "uRays", "uLightPos", "uLetterbox", "uRes"];
+  "uSplit", "uHalation", "uClarity", "uDehaze", "uGlow", "uRays", "uLightPos", "uLetterbox", "uRes", "uText", "uHasText"];
 
 export class Renderer {
   constructor(canvas) {
@@ -206,6 +213,13 @@ export class Renderer {
     gl.uniform1i(this.u.uLut, 1);
     gl.uniform1i(this.u.uBlurA, 2);
     gl.uniform1i(this.u.uBlurB, 3);
+    gl.uniform1i(this.u.uText, 5);
+    this.textTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.textTex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.hasText = false;
     this.srcW = 1;
     this.srcH = 1;
     this.targets = null;
@@ -294,6 +308,19 @@ export class Renderer {
     this.lutSize = size;
   }
 
+  /** Text overlay (a canvas the size of the output, or null for none). */
+  setOverlay(canvas) {
+    const gl = this.gl;
+    this.hasText = !!canvas;
+    if (!canvas) return;
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.textTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  }
+
   /** Uploads an image, video frame or canvas as the source. */
   setSource(source, width, height) {
     const gl = this.gl;
@@ -335,6 +362,9 @@ export class Renderer {
     gl.uniform2f(this.u.uLightPos, ...(opts.lightPos ?? [0.5, 0.15]));
     gl.uniform1f(this.u.uLetterbox, opts.letterbox ?? 0);
     gl.uniform2f(this.u.uRes, width, height);
+    gl.uniform1f(this.u.uHasText, this.hasText ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.textTex);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }
